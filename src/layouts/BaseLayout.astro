@@ -1,0 +1,954 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import { LOCALES, ALL_LOCALES, type LocaleCode } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  lang?: LocaleCode;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  lang = 'en',
+  jsonLd,
+} = Astro.props;
+
+const t = LOCALES[lang] || LOCALES.en;
+// Normalize canonical path: strip .html (build.format='file') and trailing slash so canonical, hreflang & sitemap match 100%
+const rawClean = canonicalPath.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+const cleanPath = rawClean === '/' ? '/' : rawClean.replace(/\/+$/, '') || '/';
+const canonicalUrl = new URL(cleanPath, SITE.url).toString();
+const fullTitle = title === SITE.name
+  ? `${SITE.name} — ${SITE.tagline}`
+  : title.includes(SITE.name) || title.length > 46
+    ? title
+    : `${title} | ${SITE.name}`;
+
+// Compute hreflang alternates for multilingual routes (/, /alternatives, /alternatives/[slug])
+const normalizedPath = cleanPath.replace(/^\/(de|ja|fr|es|zh)(?=\/|$)/, '') || '/';
+const isMultilingualRoute =
+  normalizedPath === '/' ||
+  normalizedPath === '/alternatives' ||
+  normalizedPath.startsWith('/alternatives/');
+const hreflangLinks = isMultilingualRoute
+  ? ALL_LOCALES.map((code) => {
+      const targetPath = normalizedPath === '/'
+        ? (LOCALES[code].prefix || '/')
+        : `${LOCALES[code].prefix}${normalizedPath}`;
+      return {
+        hreflang: code === 'zh' ? 'zh-Hans' : code,
+        href: new URL(targetPath, SITE.url).toString(),
+      };
+    })
+  : [];
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    {hreflangLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    {isMultilingualRoute && (
+      <link rel="alternate" hreflang="x-default" href={new URL(normalizedPath, SITE.url).toString()} />
+    )}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={`${SITE.url}/og-card.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`${SITE.url}/og-card.png`} />
+    {Array.isArray(jsonLd) ? (
+      jsonLd.filter(Boolean).map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item).replace(/<\//g, '<\\/')} />
+      ))
+    ) : jsonLd ? (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/<\//g, '<\\/')} />
+    ) : null}
+  
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            d: 'blog:devto', h: 'blog:hashnode', w: 'blog:wordpress', m: 'blog:medium', r: 'blog:telegraph', c: 'blog:github_gist',
+            p: 'social:pinterest', f: 'social:facebook', t: 'social:tumblr', s: 'social:mastodon', g: 'social:gumroad', l: 'social:linkedin', u: 'social:bluesky', x: 'social:x',
+            y: 'video:youtube', k: 'video:tiktok', i: 'video:instagram', v: 'video:pinterest', b: 'backlink:dir',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', ss: 'blog:substack', substack: 'blog:substack', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', tg: 'social:gumroad', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', bsky: 'social:bluesky', bluesky: 'social:bluesky', xcom: 'social:x', twitter: 'social:x', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir'
+          };
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var attr = '';
+          if (rawRefParam) {
+            var mapped = REF_MAP[rawRefParam] || '';
+            var postTag = '';
+            if (!mapped) {
+              var m = rawRefParam.match(/^([a-z])(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+              var baseKey = m ? m[1] : rawRefParam;
+              postTag = m && m[2] ? ('#' + m[2]) : '';
+              mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            }
+            attr = mapped + postTag + (extRef ? ('|' + extRef) : '');
+            (function(v){try{localStorage.setItem('mf_attr',v);localStorage.setItem('mf_attr_exp',String(Date.now()+14*86400000));}catch(e){}try{sessionStorage.setItem('mf_attr',v);}catch(e){}})(attr.slice(0, 195));
+            u.searchParams.delete('r');
+            u.searchParams.delete('ref');
+            u.searchParams.delete('utm_source');
+            u.searchParams.delete('utm_medium');
+            u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            attr = (function(){try{var exp=Number(localStorage.getItem('mf_attr_exp')||0);if(exp&&Date.now()<exp)return localStorage.getItem('mf_attr')||'';}catch(e){}try{return sessionStorage.getItem('mf_attr')||'';}catch(e){return '';}})();
+            if (!attr && extRef) {
+              try {
+                var rh = new URL(extRef).hostname.toLowerCase().replace(/^www\./, '');
+                if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) {
+                  attr = 'seo:' + rh + '|落地:' + location.pathname;
+                } else if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com)/.test(rh)) {
+                  attr = 'blog:' + rh + '|' + extRef;
+                } else if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) {
+                  attr = 'video:' + rh + '|' + extRef;
+                } else if (/(pinterest\.|tumblr\.com|mastodon|bsky\.app|t\.me|telegram|twitter\.com|x\.com|reddit\.com|quora\.com|facebook\.com|linkedin\.com|gumroad\.com)/.test(rh)) {
+                  attr = 'social:' + rh + '|' + extRef;
+                } else {
+                  attr = 'backlink:' + rh + '|' + extRef;
+                }
+                (function(v){try{localStorage.setItem('mf_attr',v);localStorage.setItem('mf_attr_exp',String(Date.now()+14*86400000));}catch(e){}try{sessionStorage.setItem('mf_attr',v);}catch(e){}})(attr.slice(0, 195));
+              } catch (e) {}
+            }
+          }
+          window.__mfAttr = attr;
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('mf_is_admin') === '1'; } catch (e) {}
+          window.__mfIsAdmin = isAdm;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('mf_sid') || '';
+            if (!sid || sid.length < 6) {
+              sid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).slice(0, 10);
+              sessionStorage.setItem('mf_sid', sid);
+            }
+          } catch (e) {
+            sid = (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).slice(0, 10);
+          }
+          window.__mfSid = sid;
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    if (obj && typeof obj === 'object') {
+                      var changed = false;
+                      if (!obj.referrer && attr) { obj.referrer = attr; changed = true; }
+                      if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                      if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                    }
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  if (uObj && typeof uObj === 'object') {
+                    var uChanged = false;
+                    if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                    if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                    if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                  }
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+          function stampGoLink(ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (gu.pathname !== '/api/go') return;
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr.slice(0, 180));
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+              if ((ev.type === 'click' || ev.type === 'auxclick') && !isAdm && window.posthog && typeof window.posthog.capture === 'function') {
+                var pSlug = gu.searchParams.get('p') || gu.searchParams.get('partner') || a.getAttribute('data-mf-affiliate') || '';
+                window.posthog.capture('affiliate_click', {
+                  partner: pSlug,
+                  path: location.pathname,
+                  from: gu.searchParams.get('from') || '',
+                });
+              }
+            } catch (e) {}
+          }
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (evtName) {
+            document.addEventListener(evtName, stampGoLink, true);
+          });
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#fafafa] text-slate-900 antialiased">
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5">
+        <a href={t.prefix || '/'} class="flex min-w-0 items-center gap-2 font-semibold tracking-tight text-slate-900">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-mono font-bold text-emerald-400">
+            SH
+          </span>
+          <span class="truncate text-sm sm:text-base">{SITE.name}</span>
+          <span class="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 md:inline-block">
+            1,268+ FOSS Apps
+          </span>
+        </a>
+        <nav class="flex shrink-0 items-center gap-2 sm:gap-5 text-sm font-medium text-slate-600">
+          <a href={`${t.prefix}/alternatives`} class="hidden sm:inline hover:text-slate-900 transition-colors">{t.navAlts}</a>
+          <a href="/categories" class="hidden sm:inline hover:text-slate-900 transition-colors">{t.navCats}</a>
+          <select
+            id="global-lang-select"
+            aria-label="Language"
+            class="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 focus:border-slate-900 focus:outline-none"
+          >
+            {ALL_LOCALES.map((code) => (
+              <option value={code} selected={code === lang}>
+                {LOCALES[code].label}
+              </option>
+            ))}
+          </select>
+          <a
+            href="/submit"
+            class="rounded-lg bg-slate-900 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+          >
+            {t.navSubmit} · ${SITE.featuredPriceUsd}
+          </a>
+        </nav>
+      </div>
+      <div class="flex sm:hidden items-center gap-4 border-t border-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 overflow-x-auto">
+        <a href={`${t.prefix}/alternatives`} class="whitespace-nowrap hover:text-slate-900">{t.navAlts}</a>
+        <a href="/categories" class="whitespace-nowrap hover:text-slate-900">{t.navCats}</a>
+        <a href="/guides/" class="whitespace-nowrap hover:text-slate-900">Guides</a>
+      </div>
+    </header>
+
+    <!-- Placement #1: Top Sponsored Banner (dynamically synced from /admin) -->
+    <div id="top-aff-banner" class="border-b border-emerald-200/70 bg-emerald-950 text-emerald-50">
+      <div class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-xs">
+        <span class="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Sponsored</span>
+        <a
+          id="top-aff-link"
+          href="/api/go?p=hostinger&from=top_banner"
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="truncate font-medium hover:underline"
+        >
+          Self-host any open-source app on Hostinger KVM VPS from $4.99/mo (1-Click Docker Templates) →
+        </a>
+      </div>
+    </div>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Layer 3: Native Developer Ad Slot (EthicalAds / Carbon Ads / AdSense — configured in /admin) -->
+    <section id="native-ad-wrapper" class="hidden mx-auto mt-12 w-full max-w-5xl px-4 sm:px-6">
+      <div class="rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+        <div class="mb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          <span>Sponsored</span>
+          <span>Developer Partner</span>
+        </div>
+        <div id="native-ad-slot"></div>
+      </div>
+    </section>
+
+    <!-- Layer 3B: Adsterra Native Banner Slot (configured in /admin) -->
+    <section id="adsterra-ad-wrapper" class="hidden mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
+      <div class="rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+        <div class="mb-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
+          <span>Sponsored</span>
+          <span>Recommended</span>
+        </div>
+        <div id="adsterra-ad-slot"></div>
+      </div>
+    </section>
+
+    <!-- Layer 4: Own-Portfolio Cross-Promo Strip (configured in /admin) -->
+    <section id="cross-promo-wrapper" class="hidden mx-auto mt-10 w-full max-w-7xl px-4 sm:px-6">
+      <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">More Free Tools & Templates From Our Network</p>
+          <span class="text-[11px] text-slate-400">100% Free to Try</span>
+        </div>
+        <div id="cross-promo-grid" class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <footer class="mt-16 border-t border-slate-200 bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div class="grid gap-8 sm:grid-cols-3">
+          <div>
+            <p class="font-semibold text-slate-900">{SITE.name}</p>
+            <p class="mt-2 text-sm text-slate-500 leading-relaxed">
+              Curated index of vetted open-source, self-hosted alternatives to commercial SaaS. Own your stack and cut recurring per-seat bills.
+            </p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Explore</p>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600">
+              <li><a href="/alternatives" class="hover:text-slate-900">Popular SaaS Alternatives</a></li>
+              <li><a href="/categories" class="hover:text-slate-900">All 84 Categories</a></li>
+              <li><a href="/submit" class="hover:text-slate-900">Submit or Feature a Tool</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Transparency &amp; Support</p>
+            <p class="mt-3 text-xs text-slate-500 leading-relaxed">
+              Data sourced from the community-maintained Awesome-Selfhosted index (CC-BY-SA-3.0). Some VPS hosting links are affiliate links that help keep this directory free and updated.
+            </p>
+            <p class="mt-3 text-xs text-slate-600">
+              Customer Support:{' '}
+              <a href={`mailto:${SITE.contactEmail}`} class="font-medium text-emerald-700 hover:underline">
+                {SITE.contactEmail}
+              </a>
+            </p>
+          </div>
+        </div>
+        <div class="mt-8 border-t border-slate-100 pt-6 text-xs text-slate-400 flex flex-wrap justify-between gap-4">
+          <span>© {new Date().getFullYear()} {SITE.name}. Built for self-hosters &amp; indie teams.</span>
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="/about" class="hover:text-slate-600">About</a>
+            <a href="/terms" class="hover:text-slate-600">Terms</a>
+            <a href="/refund" class="hover:text-slate-600">Refund Policy</a>
+            <a href="/privacy" class="hover:text-slate-600">Privacy</a>
+            <a href="/disclosure" class="hover:text-slate-600">Affiliate Disclosure</a>
+            <a href="/sitemap-index.xml" class="hover:text-slate-600">Sitemap</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Smart Ad Placement #2: Scroll-Triggered Contextual Sticky Bottom Bar -->
+    <div
+      id="smart-sticky-bar"
+      class="fixed inset-x-0 bottom-0 z-50 hidden translate-y-full border-t border-emerald-500/30 bg-slate-950/95 text-white shadow-lg backdrop-blur transition-transform duration-300"
+    >
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 text-xs sm:text-sm">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span class="hidden shrink-0 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300 sm:inline">
+            Smart Pick
+          </span>
+          <p id="smart-sticky-text" class="truncate text-slate-100"></p>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <a
+            id="smart-sticky-cta"
+            href="/api/go?p=hostinger&from=smart_sticky"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition-colors whitespace-nowrap"
+          >
+            Deploy Now →
+          </a>
+          <button
+            id="smart-sticky-close"
+            type="button"
+            aria-label="Close"
+            class="cursor-pointer rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        var langSel = document.getElementById('global-lang-select');
+        if (langSel) {
+          langSel.addEventListener('change', function () {
+            var target = langSel.value;
+            var prefix = target === 'en' ? '' : '/' + target;
+            var p = location.pathname.replace(/^\/(de|ja|fr|es|zh)(?=\/|$)/, '') || '/';
+            if (p === '/' || p === '' || p.startsWith('/alternatives')) {
+              location.href = prefix + (p === '/' ? '/' : p);
+            } else {
+              location.href = prefix + '/';
+            }
+          });
+        }
+        if (location.pathname.startsWith('/admin')) return;
+        function sendTrack(type, partner) {
+          if (window.__mfIsAdmin) return;
+          try {
+            var payload = JSON.stringify({
+              type: type,
+              path: location.pathname,
+              partner: partner || '',
+              referrer: window.__mfAttr || '',
+              sid: window.__mfSid || ''
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+            } else {
+              fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+        var is404 = /^page not found/i.test(document.title || '') || location.pathname === '/404' || location.pathname === '/404/';
+        sendTrack(is404 ? 'not_found' : 'pageview', '');
+        function safeSSGet(k) { try { return window.sessionStorage ? sessionStorage.getItem(k) : null; } catch (e) { return null; } }
+        function safeSSSet(k, v) { try { if (window.sessionStorage) sessionStorage.setItem(k, v); } catch (e) {} }
+        function reportErr(msg, src) {
+          try {
+            var s = String(msg || '').trim();
+            var f = String(src || '');
+            if (!s || /^script error\.?$/i.test(s) || /chrome-extension|moz-extension|safari-extension|safari-web-extension/i.test(s + ' ' + f)) return;
+            var cnt = Number(safeSSGet('mf_err_cnt') || '0');
+            if (cnt >= 2) return;
+            safeSSSet('mf_err_cnt', String(cnt + 1));
+            sendTrack('js_error', s.slice(0, 60));
+          } catch (e) {}
+        }
+        window.addEventListener('error', function (ev) { reportErr(ev && (ev.message || (ev.error && ev.error.message)), ev && ev.filename); });
+        window.addEventListener('unhandledrejection', function (ev) { var r = ev && ev.reason; reportErr(r && (r.message || String(r)), ''); });
+
+        // Hydrate dynamic affiliates (Placement #1 top banner, #2 deploy cards, #3 primary CTA button)
+        fetch('/api/config')
+          .then(function (r) { return r && r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data || !data.ok || !Array.isArray(data.affiliates)) return;
+            var affs = data.affiliates.filter(function (a) { return a && typeof a === 'object' && a.slug; });
+            var pathEnc = encodeURIComponent(location.pathname || '/');
+            function esc(s) {
+              return String(s || '').replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+              });
+            }
+
+            // 1. Top banner
+            var bannerAff = affs.find(function (a) { return a.placement === 'hero_banner' || a.placement === 'both'; });
+            var bannerEl = document.getElementById('top-aff-banner');
+            var bannerLink = document.getElementById('top-aff-link');
+            if (bannerEl && bannerLink) {
+              if (bannerAff) {
+                bannerLink.href = '/api/go?p=' + encodeURIComponent(bannerAff.slug) + '&from=top_banner';
+                bannerLink.textContent = 'Deploy open-source apps on ' + bannerAff.name + ' (' + bannerAff.price + ') — ' + bannerAff.badge + ' →';
+              } else {
+                bannerEl.classList.add('hidden');
+              }
+            }
+
+            // 2. Primary detail CTA button
+            var primaryAff = affs.find(function (a) { return a.is_primary; }) || affs[0];
+            document.querySelectorAll('[data-primary-deploy-cta]').forEach(function (el) {
+              if (primaryAff) {
+                el.setAttribute('href', '/api/go?p=' + encodeURIComponent(primaryAff.slug) + '&from=' + pathEnc);
+                el.textContent = 'Deploy on ' + primaryAff.name + ' (' + primaryAff.price + ') ↗';
+              }
+            });
+
+            // 3. Deploy box cards
+            var boxAffs = affs.filter(function (a) { return a.placement === 'deploy_box' || a.placement === 'both'; });
+            document.querySelectorAll('[data-affiliate-grid]').forEach(function (grid) {
+              if (!boxAffs.length) return;
+              grid.innerHTML = boxAffs.map(function (v) {
+                return (
+                  '<a href="' + '/api/go?p=' + encodeURIComponent(v.slug) + '&from=' + pathEnc + '" target="_blank" rel="sponsored nofollow noopener" ' +
+                  'class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-emerald-400 hover:shadow-sm">' +
+                  '<div><div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-semibold text-sm text-slate-900">' + esc(v.name) + '</span>' +
+                  '<span class="font-mono text-xs font-bold text-emerald-700">' + esc(v.price) + '</span></div>' +
+                  '<p class="mt-1 text-[11px] font-medium text-emerald-700">' + esc(v.badge) + '</p>' +
+                  '<p class="mt-2 font-mono text-[11px] text-slate-500">' + esc(v.specs) + '</p>' +
+                  '<p class="mt-1.5 text-xs text-slate-600 leading-relaxed">' + esc(v.highlight) + '</p></div>' +
+                  '<span class="mt-3 inline-flex items-center text-xs font-semibold text-slate-900">Launch VPS →</span></a>'
+                );
+              }).join('');
+            });
+
+            // 4. Layer 3 Native Ad HTML (EthicalAds / Carbon Ads / AdSense) & 3B Adsterra
+            function mountAdHtml(wrapId, slotId, htmlStr) {
+              if (!htmlStr || !String(htmlStr).trim()) return;
+              var wrap = document.getElementById(wrapId);
+              var slot = document.getElementById(slotId);
+              if (!wrap || !slot) return;
+              // Keep wrapper visually collapsed until ad network actually renders content (no ugly empty box on AdBlock/Safari)
+              wrap.classList.remove('hidden');
+              wrap.style.maxHeight = '0px';
+              wrap.style.overflow = 'hidden';
+              wrap.style.opacity = '0';
+              wrap.style.marginTop = '0px';
+
+              var tmp = document.createElement('div');
+              tmp.innerHTML = htmlStr;
+              var scripts = Array.from(tmp.querySelectorAll('script'));
+              scripts.forEach(function (sc) { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); });
+              // Append container divs FIRST, then append scripts so Adsterra finds #container-... immediately
+              while (tmp.firstChild) slot.appendChild(tmp.firstChild);
+              scripts.forEach(function (oldScript) {
+                var s = document.createElement('script');
+                Array.from(oldScript.attributes || []).forEach(function (attr) { s.setAttribute(attr.name, attr.value); });
+                if (oldScript.textContent) s.textContent = oldScript.textContent;
+                slot.appendChild(s);
+              });
+
+              var checks = 0;
+              var timer = setInterval(function () {
+                checks++;
+                if (slot.scrollHeight > 24 || slot.querySelector('iframe, img, a')) {
+                  wrap.style.maxHeight = '';
+                  wrap.style.overflow = '';
+                  wrap.style.opacity = '1';
+                  wrap.style.marginTop = '';
+                  clearInterval(timer);
+                } else if (checks >= 20) {
+                  wrap.classList.add('hidden');
+                  clearInterval(timer);
+                }
+              }, 350);
+            }
+            if (data.config) {
+              mountAdHtml('native-ad-wrapper', 'native-ad-slot', data.config.native_ad_html);
+              mountAdHtml('adsterra-ad-wrapper', 'adsterra-ad-slot', data.config.adsterra_ad_html);
+            }
+
+            // 5. Layer 4 Own-Portfolio Cross-Promo Cards
+            if (Array.isArray(data.crossPromo) && data.crossPromo.length > 0) {
+              var cpWrap = document.getElementById('cross-promo-wrapper');
+              var cpGrid = document.getElementById('cross-promo-grid');
+              if (cpWrap && cpGrid) {
+                cpGrid.innerHTML = data.crossPromo.filter(Boolean).map(function (item) {
+                  return (
+                    '<a href="' + esc(item.url) + '" target="_blank" rel="noopener" ' +
+                    'class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-slate-400 hover:shadow-xs">' +
+                    '<div><div class="flex items-center justify-between gap-2">' +
+                    '<span class="text-sm font-semibold text-slate-900">' + esc(item.title) + '</span>' +
+                    (item.badge ? '<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">' + esc(item.badge) + '</span>' : '') +
+                    '</div>' +
+                    '<p class="mt-1.5 text-xs text-slate-600 leading-relaxed">' + esc(item.desc || '') + '</p></div>' +
+                    '<span class="mt-3 text-xs font-semibold text-slate-900">Try Now →</span></a>'
+                  );
+                }).join('');
+                cpWrap.classList.remove('hidden');
+              }
+            }
+
+            // 6. Smart Contextual Ad Engine (Placement #1 Intent Match, #2 Sticky Bar at 40% scroll, #3 In-Feed Native Card)
+            var smartEnabled = !data.config || data.config.smart_ads_enabled !== '0';
+            if (smartEnabled && affs.length > 0) {
+              var ctxStr = (location.pathname + ' ' + document.title).toLowerCase();
+              function findBySlug(slug) {
+                return affs.find(function (a) { return a.slug === slug; });
+              }
+              var smartAff = null;
+              var smartReason = 'Recommended for this stack';
+              if (location.pathname.startsWith('/de/')) {
+                smartAff = findBySlug('hostinger') || findBySlug('digitalocean');
+                smartReason = 'Schneller NVMe-VPS mit 1-Klick-Docker';
+              } else if (/(vpn|privacy|password|bitwarden|vault|nextcloud|immich|photo|home-assistant|wireguard|security)/.test(ctxStr)) {
+                smartAff = findBySlug('nordvpn');
+                smartReason = 'Secure remote access for private self-hosting';
+              } else if (/(mail|email|dns|domain|blog|ghost|wordpress|webmail)/.test(ctxStr)) {
+                smartAff = findBySlug('namecheap');
+                smartReason = 'Custom domain & SSL for your self-hosted app';
+              } else if (location.pathname.indexOf('/alternatives/') !== -1) {
+                smartAff = findBySlug('hostinger') || findBySlug('elestio') || findBySlug('digitalocean');
+                smartReason = '1-Click Docker Templates & Managed Self-Hosting';
+              }
+              if (!smartAff) {
+                smartAff = primaryAff || affs[0];
+                if (!smartAff) return;
+                smartReason = smartAff.badge || '1-Click Docker Self-Hosting';
+              }
+
+              // 6A. Smart Sticky Bottom Bar (appears smoothly after 40% scroll)
+              var stickyBar = document.getElementById('smart-sticky-bar');
+              var stickyText = document.getElementById('smart-sticky-text');
+              var stickyCta = document.getElementById('smart-sticky-cta');
+              var stickyClose = document.getElementById('smart-sticky-close');
+              if (stickyBar && stickyText && stickyCta && !safeSSGet('sh_sticky_dismissed')) {
+                stickyText.innerHTML = '<strong>' + esc(smartAff.name) + ' (' + esc(smartAff.price) + ')</strong> — ' + esc(smartReason);
+                stickyCta.href = '/api/go?p=' + encodeURIComponent(smartAff.slug) + '&from=' + encodeURIComponent('smart_sticky:' + location.pathname);
+                stickyCta.textContent = 'Get Started (' + smartAff.price + ') →';
+                var shown = false;
+                window.addEventListener('scroll', function () {
+                  if (shown || safeSSGet('sh_sticky_dismissed')) return;
+                  var docH = document.documentElement ? document.documentElement.scrollHeight : 1;
+                  var scrollPct = (window.scrollY + window.innerHeight) / Math.max(docH, 1);
+                  if (scrollPct >= 0.42) {
+                    shown = true;
+                    stickyBar.classList.remove('hidden');
+                    requestAnimationFrame(function () { stickyBar.classList.remove('translate-y-full'); });
+                  }
+                }, { passive: true });
+                if (stickyClose) {
+                  stickyClose.addEventListener('click', function () {
+                    safeSSSet('sh_sticky_dismissed', '1');
+                    stickyBar.classList.add('translate-y-full');
+                    setTimeout(function () { stickyBar.classList.add('hidden'); }, 300);
+                  });
+                }
+              }
+
+              // 6B. In-Feed Native Sponsored Card inside 3-col app grids (inserted at slot #4)
+              var grids = document.querySelectorAll('main .grid.lg\\:grid-cols-3');
+              if (grids && grids.length > 0 && grids[0] && grids[0].children && grids[0].children.length >= 4 && !grids[0].querySelector('[data-smart-infeed]')) {
+                var card = document.createElement('a');
+                card.setAttribute('data-smart-infeed', '1');
+                card.href = '/api/go?p=' + encodeURIComponent(smartAff.slug) + '&from=' + encodeURIComponent('smart_infeed:' + location.pathname);
+                card.target = '_blank';
+                card.rel = 'sponsored nofollow noopener';
+                card.className = 'flex flex-col justify-between rounded-xl border border-emerald-300/80 bg-gradient-to-br from-emerald-50/80 to-white p-5 transition-all hover:border-emerald-500 hover:shadow-sm';
+                card.innerHTML =
+                  '<div><div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-semibold text-base text-slate-900">' + esc(smartAff.name) + '</span>' +
+                  '<span class="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-800">Sponsored</span></div>' +
+                  '<p class="mt-2 text-xs font-medium text-emerald-700">' + esc(smartReason) + ' · ' + esc(smartAff.price) + '</p>' +
+                  '<p class="mt-1.5 text-xs text-slate-600 leading-relaxed">' + esc(smartAff.highlight || smartAff.specs) + '</p></div>' +
+                  '<div class="mt-4 flex items-center justify-between text-xs font-semibold text-slate-900">' +
+                  '<span class="font-mono text-[11px] text-slate-500">' + esc(smartAff.specs || '') + '</span>' +
+                  '<span class="text-emerald-700">Launch →</span></div>';
+                grids[0].insertBefore(card, grids[0].children[3]);
+              }
+            }
+          })
+          .catch(function () {});
+      })();
+    </script>
+
+    <!-- Multi-App Docker Stack Cart + RAM Budgeter -->
+    <button
+      id="stack-cart-pill"
+      type="button"
+      class="hidden fixed bottom-16 right-4 z-50 cursor-pointer items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-2xl ring-1 ring-emerald-400/50 hover:bg-slate-800 transition-all"
+      title="Open your multi-app Docker Stack & RAM Budgeter"
+    >
+      <span>🐳 Stack (<span id="stack-pill-count">0</span>)</span>
+      <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] text-emerald-300" id="stack-pill-ram">0 GB</span>
+    </button>
+
+    <div id="stack-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs">
+      <div class="ml-auto flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🐳 Multi-App Docker Stack Builder</h2>
+            <p class="text-xs text-slate-500">Bundle apps into 1 merged <code>docker-compose.yml</code> + estimate VPS RAM.</p>
+          </div>
+          <button id="btn-close-stack-drawer" type="button" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800 text-lg font-bold">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          <!-- RAM Budget Summary -->
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Estimated Total RAM (incl. OS Overhead)</p>
+                <p id="stack-ram-summary" class="mt-0.5 text-lg font-extrabold text-slate-900">0.5 GB RAM</p>
+                <p id="stack-vps-rec" class="mt-0.5 text-xs text-emerald-900"></p>
+              </div>
+              <a
+                id="stack-vps-cta"
+                href="/api/go?p=hostinger&from=stack_builder"
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
+              >
+                Launch Matching VPS →
+              </a>
+            </div>
+          </div>
+
+          <!-- Selected Apps List -->
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Selected Services</h3>
+              <button id="btn-clear-stack" type="button" class="cursor-pointer text-xs font-semibold text-rose-600 hover:underline">Clear All</button>
+            </div>
+            <div id="stack-items-list" class="mt-2.5 space-y-2"></div>
+          </div>
+
+          <!-- Merged docker-compose.yml Preview -->
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Merged docker-compose.yml</h3>
+              <div class="flex items-center gap-2">
+                <button id="btn-copy-stack-yml" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50">
+                  📋 Copy YAML
+                </button>
+                <button id="btn-download-stack-yml" type="button" class="cursor-pointer rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800">
+                  ↓ Download .yml
+                </button>
+              </div>
+            </div>
+            <pre id="stack-yml-output" class="mt-2 max-h-80 overflow-auto rounded-xl bg-slate-950 p-4 font-mono text-[11px] leading-relaxed text-emerald-300"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var KEY = 'sha_stack_v1';
+        var composeCatalog = null;
+        function loadStack() {
+          try {
+            var arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+            return Array.isArray(arr)
+              ? arr.filter(function (x) { return x && typeof x === 'object' && typeof x.slug === 'string' && x.slug; }).slice(0, 12)
+              : [];
+          } catch (e) { return []; }
+        }
+        function saveStack(list) {
+          try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12))); } catch (e) {}
+        }
+        function escHtml(s) {
+          return String(s || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
+        }
+        function calcRam(list) {
+          var appMb = list.reduce(function (sum, x) { return sum + (Number(x.ram) || 512); }, 0);
+          var totalMb = appMb + 384; // Linux + Docker daemon overhead
+          var gb = Math.round((totalMb / 1024) * 10) / 10;
+          var tier = gb <= 1.6 ? '2 GB RAM VPS (~$4/mo)' : gb <= 3.6 ? '4 GB RAM VPS (~$5/mo)' : gb <= 7.2 ? '8 GB RAM VPS (~$10/mo)' : '16 GB RAM VPS (~$20/mo)';
+          return { totalMb: totalMb, gb: gb, tier: tier };
+        }
+        function syncButtons() {
+          var list = loadStack();
+          var slugs = new Set(list.map(function (x) { return x.slug; }));
+          document.querySelectorAll('[data-stack-add]').forEach(function (btn) {
+            var slug = btn.getAttribute('data-slug') || '';
+            var inStack = slugs.has(slug);
+            var isHero = String(btn.className || '').indexOf('py-2.5') !== -1;
+            btn.textContent = inStack ? (isHero ? '✓ In Docker Stack' : '✓ Stacked') : (isHero ? '🐳 + Add to Stack' : '+ Stack');
+            if (inStack) {
+              btn.classList.add('border-emerald-500', 'bg-emerald-600', 'text-white');
+              btn.classList.remove('bg-slate-50', 'text-slate-700', 'bg-emerald-50', 'text-emerald-900');
+            } else {
+              btn.classList.remove('border-emerald-500', 'bg-emerald-600', 'text-white');
+              if (isHero) btn.classList.add('bg-emerald-50', 'text-emerald-900');
+              else btn.classList.add('bg-slate-50', 'text-slate-700');
+            }
+          });
+          var pill = document.getElementById('stack-cart-pill');
+          if (pill) {
+            if (list.length > 0) {
+              var ram = calcRam(list);
+              pill.classList.remove('hidden');
+              pill.classList.add('flex');
+              var cEl = document.getElementById('stack-pill-count');
+              var rEl = document.getElementById('stack-pill-ram');
+              if (cEl) cEl.textContent = String(list.length);
+              if (rEl) rEl.textContent = '~' + ram.gb + ' GB';
+            } else {
+              pill.classList.add('hidden');
+              pill.classList.remove('flex');
+            }
+          }
+        }
+        function buildMergedYaml(list) {
+          var ram = calcRam(list);
+          var lines = [
+            '# Generated by SelfHostAlt.com Multi-App Stack Builder',
+            '# Apps (' + list.length + '): ' + list.map(function (x) { return x.name; }).join(', '),
+            '# Estimated RAM: ~' + ram.gb + ' GB  |  Recommended: ' + ram.tier,
+            '# Tip: Review exposed ports & create a .env file before running: docker compose up -d',
+            '',
+            'networks:',
+            '  selfhost_net:',
+            '    driver: bridge',
+            '',
+            'services:',
+          ];
+          list.forEach(function (item, idx) {
+            var entry = composeCatalog && item.slug ? composeCatalog[item.slug] : null;
+            lines.push('  # ------------------------------------------------------------');
+            lines.push('  # ' + (item.name || item.slug) + ' (~' + (item.ram || 512) + ' MB RAM)');
+            if (item.repo) lines.push('  # Official Repo / Docs: ' + item.repo);
+            lines.push('  # ------------------------------------------------------------');
+            if (entry && entry.services) {
+              lines.push(entry.services);
+            } else {
+              var svc = String(item.slug || 'app').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
+              var port = 8100 + idx;
+              lines.push('  ' + svc + ':');
+              lines.push('    # Replace with official image tag from: ' + (item.repo || 'https://selfhostalt.com/app/' + item.slug));
+              lines.push('    image: ghcr.io/' + svc + '/' + svc + ':latest');
+              lines.push('    container_name: ' + svc);
+              lines.push('    restart: unless-stopped');
+              lines.push('    ports:');
+              lines.push('      - "' + port + ':8080"');
+              lines.push('    networks:');
+              lines.push('      - selfhost_net');
+            }
+            lines.push('');
+          });
+          return lines.join('\n');
+        }
+        async function renderDrawer() {
+          var list = loadStack();
+          var ram = calcRam(list);
+          var sumEl = document.getElementById('stack-ram-summary');
+          var recEl = document.getElementById('stack-vps-rec');
+          var listEl = document.getElementById('stack-items-list');
+          var ymlEl = document.getElementById('stack-yml-output');
+          if (sumEl) sumEl.textContent = '~' + ram.gb + ' GB RAM (' + list.length + ' apps)';
+          if (recEl) recEl.textContent = 'Recommended server: ' + ram.tier;
+          if (listEl) {
+            listEl.innerHTML = list.length ? list.map(function (x) {
+              return (
+                '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">' +
+                '<div class="min-w-0"><a href="' + '/app/' + escHtml(x.slug) + '" class="font-semibold text-slate-900 hover:text-emerald-700">' + escHtml(x.name) + '</a>' +
+                '<span class="ml-2 font-mono text-[11px] text-slate-500">~' + (x.ram || 512) + ' MB</span></div>' +
+                '<button type="button" data-stack-rm="' + escHtml(x.slug) + '" class="cursor-pointer rounded px-1.5 py-0.5 text-rose-600 hover:bg-rose-50 font-bold">✕</button>' +
+                '</div>'
+              );
+            }).join('') : '<p class="text-xs text-slate-500">No apps selected yet. Click <strong>+ Stack</strong> on any app card.</p>';
+          }
+          if (ymlEl) {
+            if (!composeCatalog) {
+              ymlEl.textContent = '# Loading official Docker Compose definitions...';
+              try {
+                var r = await fetch('/stack-compose.json');
+                if (r.ok) composeCatalog = await r.json();
+                else composeCatalog = {};
+              } catch (e) { composeCatalog = {}; }
+            }
+            ymlEl.textContent = list.length ? buildMergedYaml(list) : '# Add 1 or more apps to generate a merged docker-compose.yml';
+          }
+        }
+        document.addEventListener('click', function (e) {
+          var addBtn = e.target && e.target.closest ? e.target.closest('[data-stack-add]') : null;
+          if (addBtn) {
+            e.preventDefault();
+            var slug = addBtn.getAttribute('data-slug') || '';
+            if (!slug) return;
+            var list = loadStack();
+            var idx = list.findIndex(function (x) { return x.slug === slug; });
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push({
+              slug: slug,
+              name: addBtn.getAttribute('data-name') || slug,
+              ram: Number(addBtn.getAttribute('data-ram') || 512),
+              repo: addBtn.getAttribute('data-repo') || '',
+            });
+            saveStack(list);
+            syncButtons();
+            return;
+          }
+          var rmBtn = e.target && e.target.closest ? e.target.closest('[data-stack-rm]') : null;
+          if (rmBtn) {
+            var rmSlug = rmBtn.getAttribute('data-stack-rm');
+            var next = loadStack().filter(function (x) { return x.slug !== rmSlug; });
+            saveStack(next);
+            syncButtons();
+            renderDrawer();
+          }
+        });
+        var pill = document.getElementById('stack-cart-pill');
+        var backdrop = document.getElementById('stack-drawer-backdrop');
+        if (pill && backdrop) {
+          pill.addEventListener('click', function () {
+            backdrop.classList.remove('hidden');
+            renderDrawer();
+          });
+          backdrop.addEventListener('click', function (e) {
+            if (e.target === backdrop) backdrop.classList.add('hidden');
+          });
+          var closeBtn = document.getElementById('btn-close-stack-drawer');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+              backdrop.classList.add('hidden');
+            });
+          }
+          var clearBtn = document.getElementById('btn-clear-stack');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+              saveStack([]);
+              syncButtons();
+              renderDrawer();
+            });
+          }
+          var copyYmlBtn = document.getElementById('btn-copy-stack-yml');
+          if (copyYmlBtn) {
+            copyYmlBtn.addEventListener('click', async function () {
+              var ymlNode = document.getElementById('stack-yml-output');
+              var txt = (ymlNode && ymlNode.textContent) || '';
+              if (!txt) return;
+              try {
+                if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                  await navigator.clipboard.writeText(txt);
+                } else {
+                  var ta = document.createElement('textarea');
+                  ta.value = txt;
+                  ta.setAttribute('readonly', '');
+                  ta.style.position = 'fixed';
+                  ta.style.opacity = '0';
+                  document.body.appendChild(ta);
+                  ta.select();
+                  if (document.execCommand) document.execCommand('copy');
+                  document.body.removeChild(ta);
+                }
+              } catch (e) {}
+              copyYmlBtn.textContent = '✓ Copied!';
+              setTimeout(function () { copyYmlBtn.textContent = '📋 Copy YAML'; }, 1800);
+            });
+          }
+          var dlYmlBtn = document.getElementById('btn-download-stack-yml');
+          if (dlYmlBtn) {
+            dlYmlBtn.addEventListener('click', function () {
+              try {
+                var ymlNode = document.getElementById('stack-yml-output');
+                var txt = (ymlNode && ymlNode.textContent) || '';
+                if (!txt || typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return;
+                var blob = new Blob([txt], { type: 'text/yaml;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'docker-compose.yml';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+              } catch (e) {}
+            });
+          }
+        }
+        syncButtons();
+      })();
+    </script>
+    <script>
+      import { registerSiteWebMcp } from '../lib/webmcp-client';
+      registerSiteWebMcp();
+    </script>
+  </body>
+</html>

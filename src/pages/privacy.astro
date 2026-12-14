@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+const domain = 'selfhostalt.com';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description={`Privacy Policy for ${SITE.name}: scope of data collection, retention periods, GA4 and Microsoft Clarity disclosures, and user data rights.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-slate-600">
+    <header class="border-b border-slate-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Privacy &amp; Data Protection</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Privacy Policy</h1>
+      <p class="text-xs text-slate-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">1. Overview &amp; Controller Information</h2>
+      <p>
+        {SITE.name} (<strong>{domain}</strong>) respects developer privacy and minimizes personal data collection. You can browse all open-source software comparisons and self-hosting guides without creating an account. This Privacy Policy explains what data we collect, why we use it, how long we retain it, which third-party services and analytics scripts operate on our site, and how you can exercise your data rights.
+      </p>
+      <p>
+        For all privacy inquiries or data requests, contact the site controller at{' '}
+        <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">2. Scope of Data Collection &amp; Purposes of Use</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Preferences &amp; Stack Selections (Not Uploaded):</strong> Filter selections, comparison bookmarks, and local Docker stack builder preferences remain inside your browser's local storage (<code>localStorage</code>) and are not uploaded as personal profiles to our servers.
+        </li>
+        <li>
+          <strong>Project Submissions &amp; Optional Order Records:</strong> If you submit a tool via <code>/submit</code> or purchase an optional Featured Placement listing, we collect the project metadata, maintainer contact email, order identifier, payment status, and payment provider reference. <em>Purpose:</em> reviewing and indexing listings, fulfilling Featured Placement orders, preventing spam or fraud, and handling support or refund requests.
+        </li>
+        <li>
+          <strong>Operational Telemetry &amp; Usage Analytics:</strong> We collect non-sensitive interaction events (such as page views, category filters, outbound affiliate/repository clicks, referrer URLs, browser/device type, and client-side error reports). <em>Purpose:</em> maintaining site reliability, diagnosing bugs, measuring which self-hosted categories readers value most, and attributing affiliate referrals.
+        </li>
+        <li>
+          <strong>Support &amp; Maintainer Correspondence:</strong> When you email{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a>, we use your email address and message strictly to respond to inquiries, update project listings, or process privacy/refund requests.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">3. Data Storage &amp; Retention Periods</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Storage:</strong> Any local filter or stack builder preferences remain solely on your device until you clear your browser storage.
+        </li>
+        <li>
+          <strong>Order &amp; Listing Transaction Records:</strong> Any optional Featured Placement order records are stored on encrypted Cloudflare D1 infrastructure and retained for up to <strong>7 years</strong> from the transaction date to satisfy tax, accounting, anti-fraud, and chargeback defense obligations.
+        </li>
+        <li>
+          <strong>Operational Event &amp; Error Logs:</strong> Raw first-party event and outbound-click logs are retained for up to <strong>180 days</strong>, after which only aggregated, non-identifying traffic metrics are kept.
+        </li>
+        <li>
+          <strong>Analytics Platform Retention:</strong> Data collected by Google Analytics (GA4) and Microsoft Clarity is retained according to their configured schedules (up to <strong>14 months</strong> for GA4 user/event data and up to <strong>30 days</strong> for Clarity session recordings / <strong>13 months</strong> for aggregated heatmaps).
+        </li>
+        <li>
+          <strong>Support Emails:</strong> Retained for up to <strong>24 months</strong> after resolution unless you request earlier deletion.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">4. Third-Party Sharing &amp; Analytics Scripts Disclosure</h2>
+      <p>
+        We <strong>do not sell or rent</strong> your personal data to third parties. We share minimal necessary information only with the following vetted infrastructure, analytics, email, and payment providers:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Google Analytics (GA4):</strong> This website loads Google Analytics (<code>googletagmanager.com</code> / <code>google-analytics.com</code>) to measure page views, search referrals, device categories, and aggregated engagement using cookies and browser telemetry. Google processes this data under Google's Privacy Policy; you can opt out anytime via the Google Analytics Opt-out Browser Add-on or browser cookie controls.
+        </li>
+        <li>
+          <strong>Microsoft Clarity:</strong> This website loads Microsoft Clarity (<code>clarity.ms</code>) to analyze anonymized clicks, scroll depth, heatmaps, and session replays so we can fix UI friction and navigation bugs. Clarity masks sensitive form fields by default and processes behavioral telemetry under the Microsoft Privacy Statement.
+        </li>
+        <li>
+          <strong>Payment Processors (Optional Listings):</strong> Any optional Featured Placement checkout is processed directly by our authorized payment partners (such as Waffo / Creem / Payhip) under PCI-DSS security standards. {SITE.name} never receives or stores your full credit card number, CVV, or banking credentials.
+        </li>
+        <li>
+          <strong>Cloudflare &amp; Resend:</strong> We use Cloudflare for global edge hosting, DDoS protection, and Cloudflare D1 database storage, and Resend solely to deliver transactional submission confirmations and support emails.
+        </li>
+        <li>
+          <strong>External Affiliate &amp; Project Links:</strong> Clicking outbound links to GitHub repositories, open-source project homepages, or VPS hosting partners directs you to external sites governed by their own privacy policies and affiliate cookies.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">5. Cookies &amp; Browser Controls</h2>
+      <p>
+        {SITE.name} uses essential browser storage (<code>localStorage</code> / <code>sessionStorage</code>) for local UI preferences, together with analytics cookies placed by Google Analytics and Microsoft Clarity. You can block or delete cookies at any time through your browser settings, use private browsing mode, or enable content-blocking extensions without losing access to any directory comparisons or self-hosting guides.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">6. User Data Rights &amp; How to Exercise Them</h2>
+      <p>
+        Depending on your jurisdiction (including the EEA/UK under GDPR, California under CCPA/CPRA, and other applicable privacy laws), you have the right to:
+      </p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>Access:</strong> Request confirmation of whether we hold personal data about you and receive a copy of that data.</li>
+        <li><strong>Correction (Rectification):</strong> Request correction of inaccurate maintainer contact or order email information.</li>
+        <li><strong>Deletion (Erasure):</strong> Request deletion of your personal data, subject to mandatory statutory tax and anti-fraud record-keeping exceptions.</li>
+        <li><strong>Data Portability:</strong> Receive submission or order-related personal data you provided to us in a structured, machine-readable format.</li>
+        <li><strong>Restriction &amp; Opt-Out:</strong> Object to or restrict non-essential analytics processing (including opting out of Google Analytics and Microsoft Clarity via browser controls or opt-out tools).</li>
+        <li><strong>Non-Discrimination:</strong> Exercise any privacy right without denial of directory access or discriminatory treatment.</li>
+      </ul>
+      <p>
+        <strong>How to Exercise Your Rights:</strong> Send an email to{' '}
+        <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a> with the subject line <em>"Privacy Data Request"</em> specifying the right you wish to exercise and the email address associated with your submission or inquiry. To protect your security, we will verify your identity via email confirmation before fulfilling the request and will respond within <strong>14–30 calendar days</strong> at no cost.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">7. Children's Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is intended for developers, IT administrators, and general adult audiences and is not directed at children under 13 (or 16 in the EEA). We do not knowingly collect personal information from children. We may revise this Privacy Policy as our directory or legal obligations evolve; material updates will be reflected by the effective date at the top of this page.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

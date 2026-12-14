@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="8" fill="url(#accent)"/>
+  <rect x="80" y="78" width="84" height="84" rx="18" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
+  <text x="122" y="132" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-weight="700" font-size="36" fill="#34d399">SH</text>
+  <text x="190" y="132" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="700" font-size="42" fill="#f8fafc">SelfHostAlt.com</text>
+  <text x="80" y="265" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="800" font-size="60" fill="#ffffff">1,268+ Open-Source &amp; Self-Hosted</text>
+  <text x="80" y="340" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="800" font-size="60" fill="#34d399">Alternatives to Commercial SaaS</text>
+  <text x="80" y="420" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="500" font-size="28" fill="#94a3b8">93 SaaS Comparisons  ·  84 Categories  ·  6 Languages  ·  Docker Ready</text>
+  <rect x="80" y="485" width="420" height="62" rx="14" fill="url(#accent)"/>
+  <text x="290" y="524" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-weight="700" font-size="24" fill="#0f172a">Own Your Stack · Cut SaaS Bills</text>
+</svg>

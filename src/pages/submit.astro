@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { categories } from '../lib/catalog';
+---
+
+<BaseLayout
+  title="Submit or Feature Your Open-Source Tool"
+  description="Get your open-source or self-hosted product featured in front of thousands of developers, DevOps engineers, and founders."
+>
+  <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <div class="text-center">
+      <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+        Zero Subscription · One-Time Payment
+      </span>
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        Submit or Feature Your Self-Hosted Tool
+      </h1>
+      <p class="mt-3 text-base text-slate-600 max-w-2xl mx-auto">
+        Reach developers, indie founders, and IT teams actively searching for open-source alternatives to commercial SaaS.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      <!-- Free Listing -->
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Community Listing</h2>
+          <p class="mt-1 text-3xl font-bold text-slate-900">$0</p>
+          <p class="mt-2 text-xs text-slate-500">Standard open-source index submission</p>
+          <ul class="mt-6 space-y-2.5 text-sm text-slate-600">
+            <li>✓ Dedicated app detail page</li>
+            <li>✓ Indexed in category & search</li>
+            <li>✓ Standard review queue (2–4 weeks)</li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          data-select-plan="free"
+          class="plan-btn mt-8 block w-full cursor-pointer rounded-xl border border-slate-300 py-2.5 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+        >
+          Select Free Listing
+        </button>
+      </div>
+
+      <!-- Featured Listing -->
+      <div class="flex flex-col justify-between rounded-2xl border-2 border-slate-900 bg-white p-6 shadow-sm">
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900">Featured Placement</h2>
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+              Most Popular
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-slate-900">
+            $<span id="dynamic-price">{SITE.featuredPriceUsd}</span>
+            <span class="text-sm font-normal text-slate-500">one-time</span>
+          </p>
+          <p class="mt-2 text-xs text-slate-500">Fast-track listing + permanent dofollow link + 30-day homepage spotlight</p>
+          <ul class="mt-6 space-y-2.5 text-sm text-slate-700">
+            <li>✓ Published within 24 hours</li>
+            <li>✓ Permanent dofollow backlink + SaaS alternative comparison</li>
+            <li>✓ Pinned Featured badge on homepage & category</li>
+            <li>✓ Instant Stripe invoice / receipt</li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          data-select-plan="featured"
+          class="plan-btn mt-8 block w-full cursor-pointer rounded-xl bg-slate-900 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+        >
+          Select Featured ($<span id="dynamic-btn-price">{SITE.featuredPriceUsd}</span>) →
+        </button>
+      </div>
+    </div>
+
+    <!-- Real Submission Form -->
+    <section id="submit-form-card" class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900">Tool Details</h2>
+      <p class="mt-1 text-xs text-slate-500">Fill in your open-source project details below. Featured submissions proceed directly to Stripe checkout.</p>
+
+      <form id="tool-submit-form" class="mt-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Tool Name *</label>
+          <input name="tool_name" required placeholder="e.g. Postiz" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Official Website URL *</label>
+          <input name="website_url" type="url" required placeholder="https://example.com" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">GitHub / Source Code URL</label>
+          <input name="source_url" type="url" placeholder="https://github.com/org/repo" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Category</label>
+          <select name="category" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none">
+            {categories.map((c) => <option value={c.name}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Contact Email *</label>
+          <input name="contact_email" type="email" required placeholder="founder@example.com" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Listing Tier</label>
+          <select id="plan-select" name="plan" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none">
+            <option value="featured">Featured Placement (Fast-Track + Dofollow)</option>
+            <option value="free">Free Community Queue ($0)</option>
+          </select>
+        </div>
+        <div id="payment-provider-wrap" class="hidden sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Preferred Checkout Provider</label>
+          <select id="payment-provider-select" name="payment_provider" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"></select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Short Description (Which commercial SaaS does it replace?)</label>
+          <textarea name="description" rows="3" placeholder="e.g. Open-source alternative to Notion with Docker support..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-4 pt-2">
+          <p id="submit-msg" class="text-sm font-medium"></p>
+          <button
+            id="submit-btn"
+            type="submit"
+            class="cursor-pointer rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+          >
+            Submit Tool →
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script is:inline>
+    (async function () {
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        if (data?.config?.featured_price_usd) {
+          document.getElementById('dynamic-price').textContent = data.config.featured_price_usd;
+          document.getElementById('dynamic-btn-price').textContent = data.config.featured_price_usd;
+        }
+        const providers = Array.isArray(data?.paymentProviders) ? data.paymentProviders : [];
+        if (providers.length > 1) {
+          const sel = document.getElementById('payment-provider-select');
+          const wrap = document.getElementById('payment-provider-wrap');
+          sel.innerHTML = providers.map((p) => `<option value="${p.id}" ${p.is_primary ? 'selected' : ''}>${p.name} — ${p.badge}</option>`).join('');
+          wrap.classList.remove('hidden');
+        }
+      } catch (e) {}
+
+      document.querySelectorAll('.plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('plan-select').value = btn.getAttribute('data-select-plan');
+          document.getElementById('submit-form-card').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      const form = document.getElementById('tool-submit-form');
+      const msg = document.getElementById('submit-msg');
+      const submitBtn = document.getElementById('submit-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        msg.textContent = '';
+        msg.className = 'text-sm font-medium text-slate-600';
+
+        const fd = new FormData(form);
+        const payload = Object.fromEntries(fd.entries());
+        try {
+          const res = await fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Submission failed');
+          if (data.plan === 'featured' && data.checkoutUrl && !data.checkoutUrl.includes('your-featured-listing-link')) {
+            msg.className = 'text-sm font-medium text-emerald-700';
+            msg.textContent = 'Saved! Redirecting to Stripe Checkout...';
+            window.location.href = data.checkoutUrl;
+          } else {
+            msg.className = 'text-sm font-medium text-emerald-700';
+            msg.textContent = 'Submitted successfully! Your tool is recorded in our review queue.';
+            form.reset();
+          }
+        } catch (err) {
+          msg.className = 'text-sm font-medium text-rose-600';
+          msg.textContent = err.message || 'Error submitting form.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Tool →';
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

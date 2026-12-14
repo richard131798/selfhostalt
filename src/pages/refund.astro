@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+const domain = 'selfhostalt.com';
+---
+
+<BaseLayout
+  title="Refund & Cancellation Policy"
+  description={`Refund and cancellation policy for ${SITE.name}: free directory access, affiliate merchant notice, and 14-day Featured Listing guarantee.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-6 text-sm leading-relaxed text-slate-600">
+    <header class="border-b border-slate-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Customer Protection</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Refund &amp; Cancellation Policy</h1>
+      <p class="text-xs text-slate-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({domain})</p>
+    </header>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-slate-900">1. Free Directory &amp; External Affiliate Merchants</h2>
+      <p>
+        {SITE.name} is a free open-source and self-hosted software comparison directory. Readers never pay for directory access, comparisons, or community listings, so no reader refund mechanism is needed.
+      </p>
+      <p>
+        If you click an affiliate link on {SITE.name} and purchase VPS hosting, cloud servers, or software from an external third-party merchant (such as Hostinger, Hetzner, or DigitalOcean), your payment is processed exclusively by that merchant. Any refund, billing dispute, or subscription cancellation for third-party services must be requested directly under that merchant's refund policy.
+      </p>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-slate-900">2. 14-Day Satisfaction Guarantee (Optional Featured Placements)</h2>
+      <p>
+        If a software maintainer or organization purchases an optional one-time <strong>Featured Placement</strong> directly on {SITE.name} via <code>/submit</code> and is not satisfied—or if the submitted tool does not meet our editorial standards—you may request a <strong>100% full refund within 14 calendar days</strong> of your purchase date.
+      </p>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-slate-900">3. How to Request a Refund &amp; Processing Timeline</h2>
+      <ol class="list-decimal pl-5 space-y-1.5">
+        <li>Email <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a> with the subject line <em>"Refund Request"</em>.</li>
+        <li>Include your <strong>Order ID</strong>, the <strong>email address</strong> used at checkout, and your submitted project name.</li>
+        <li>We review and approve eligible requests within 1–2 business days and issue the refund back to your original payment method within <strong>3–5 business days</strong> (bank posting times vary by issuer).</li>
+      </ol>
+    </section>
+
+    <section class="space-y-2.5">
+      <h2 class="text-lg font-bold text-slate-900">4. Cancellation &amp; No Recurring Billing</h2>
+      <p>
+        {SITE.name} does not offer recurring subscriptions, auto-renewing trials, or recurring charges. You will never be billed again automatically and never need to cancel a subscription. Upon refund completion for a Featured Placement, the spotlight badge and promotional placement are removed; for full contract terms, see our{' '}
+        <a href="/terms" class="font-semibold text-emerald-700 underline">Terms of Service</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

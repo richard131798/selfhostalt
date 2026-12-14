@@ -1,0 +1,528 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppCard from '../../components/AppCard.astro';
+import InlineVpsStrip from '../../components/InlineVpsStrip.astro';
+import VpsAffiliateBox from '../../components/VpsAffiliateBox.astro';
+import { alternatives, appBySlug, formatStars, getTopPicks, getAppLogoUrl, getComparePairs, getRelatedAlternatives, getHostingProfile, type AlternativeItem, type AppItem } from '../../lib/catalog';
+import dockerComposeRaw from '../../data/docker_compose.json';
+import practitionerNotesRaw from '../../data/practitioner_notes.json';
+import { SITE, VPS_AFFILIATES } from '../../config/site';
+
+const dockerComposeMap = dockerComposeRaw as Record<string, { file: string; content: string; sourceUrl: string }>;
+const altFieldNotesMap = (practitionerNotesRaw as any).alternatives as Record<string, Record<string, { headline: string; verdict: string; bullets: string[] }>>;
+
+const allComparePairs = getComparePairs(120);
+
+export function getStaticPaths() {
+  return alternatives.map((alt) => ({
+    params: { slug: `${alt.slug}-open-source-alternatives` },
+    props: { alt },
+  }));
+}
+
+interface Props {
+  alt: AlternativeItem;
+}
+
+const { alt } = Astro.props;
+const altApps = alt.appSlugs
+  .map((s) => appBySlug.get(s))
+  .filter((a): a is AppItem => Boolean(a));
+const picks = getTopPicks(altApps);
+const altCompares = allComparePairs.filter((p) => p.sharedSaaS.includes(alt.name)).slice(0, 4);
+const relatedAlts = getRelatedAlternatives(alt, 8);
+const dockerCount = altApps.filter((a) => a.hasDocker).length;
+const topNames = altApps.slice(0, 4).map((a) => a.name).join(', ');
+const fieldNote = altFieldNotesMap[alt.slug]?.en || null;
+const featuredDockerApp = altApps.find((a) => Boolean(dockerComposeMap[a.slug])) || picks.bestDocker || picks.mostPopular || altApps[0];
+const featuredHosting = featuredDockerApp ? getHostingProfile(featuredDockerApp) : { minRam: '2 GB RAM', minCpu: '1–2 vCPU', estVpsCost: '$5/mo' };
+const composeReadyApps = altApps.filter((a) => Boolean(dockerComposeMap[a.slug])).slice(0, 3);
+const currentPathEnc = encodeURIComponent(`/alternatives/${alt.slug}-open-source-alternatives`);
+const saasPerSeatYr = Math.max(48, Math.round(alt.estYearlySavingsUsd / 10));
+const tcoRows = [
+  { seats: '5 seats', saasYr: saasPerSeatYr * 5, vpsLabel: '$5/mo (2 GB VPS)', vpsYr: 60 },
+  { seats: '10 seats', saasYr: saasPerSeatYr * 10, vpsLabel: '$5–$6/mo (4 GB VPS)', vpsYr: 60 },
+  { seats: '25 seats', saasYr: saasPerSeatYr * 25, vpsLabel: '$12/mo (8 GB VPS)', vpsYr: 144 },
+];
+
+const faqs = [
+  {
+    q: `What is the best free open-source alternative to ${alt.name} in 2026?`,
+    a: `Top vetted self-hosted alternatives to ${alt.name} include ${topNames}. Each can be deployed privately on your own VPS with full data ownership and zero per-seat subscription fees.`,
+  },
+  {
+    q: `How much can a team save by self-hosting an alternative to ${alt.name}?`,
+    a: `Replacing ${alt.name} with a self-hosted open-source tool running on a $5/month VPS ($60/year) typically saves small teams around $${alt.estYearlySavingsUsd.toLocaleString()} per year in recurring per-seat SaaS fees.`,
+  },
+  {
+    q: `Can I deploy ${alt.name} alternatives with Docker Compose?`,
+    a: `${dockerCount} of the ${altApps.length} listed alternatives ship with official Docker support, allowing you to spin up a private instance in under 5 minutes.`,
+  },
+  {
+    q: `What VPS system requirements do I need to self-host a ${alt.name} replacement?`,
+    a: `Most lightweight ${alt.name} alternatives run smoothly on a 2 vCPU / 2–4 GB RAM Linux VPS (such as Hetzner CX22 or Hostinger KVM 2) starting around $4–$6/month.`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Best Open-Source Alternatives to ${alt.name}`,
+    numberOfItems: altApps.length,
+    itemListElement: altApps.map((a, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: a.name,
+      url: `${SITE.url}/app/${a.slug}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'SaaS Alternatives', item: `${SITE.url}/alternatives` },
+      { '@type': 'ListItem', position: 3, name: `${alt.name} Alternatives`, item: `${SITE.url}/alternatives/${alt.slug}-open-source-alternatives` },
+    ],
+  },
+];
+
+const CUSTOM_ALT_TITLES: Record<string, string> = {
+  docusign: 'Free & Cheap DocuSign Alternatives (2026 Self-Hosted)',
+  launchdarkly: 'Open-Source LaunchDarkly Alternatives (2026 Flags)',
+  buffer: 'Best Open-Source Buffer Alternatives (2026 Self-Hosted)',
+  postman: '7 Best Open-Source Alternatives to Postman (2026 Free)',
+  miro: '8 Open-Source Miro Alternatives (2026 Whiteboards)',
+  sentry: '3 Best Open-Source Alternatives to Sentry (2026 Self-Hosted)',
+  'wayback-machine': '5 Free Open-Source Alternatives to Wayback Machine (2026)',
+  amplitude: '8 Best Open-Source Amplitude Alternatives (2026 Self-Hosted)',
+  mixpanel: 'Best Open-Source Alternatives to Mixpanel (2026 Self-Hosted)',
+  lastpass: '7 Best Open-Source LastPass Alternatives (2026 Self-Hosted)',
+  audible: '8 Open-Source Audible Alternatives (2026 Self-Hosted)',
+  'google-analytics': '10 Best Open-Source Google Analytics Alternatives (2026)',
+  airtable: '8 Best Open-Source Airtable Alternatives (2026 Self-Hosted)',
+  jira: '10 Best Open-Source Jira Alternatives (2026 Self-Hosted)',
+  trello: 'Open-Source Trello Alternatives (2026 Self-Hosted)',
+  zapier: 'Open-Source Zapier Alternatives (2026 Self-Hosted)',
+  asana: '6 Open-Source Asana Alternatives (2026 Self-Hosted)',
+  intercom: 'Open-Source Intercom Alternatives (2026 Self-Hosted)',
+  eventbrite: 'Open-Source Eventbrite Alternatives (2026 Self-Hosted)',
+  '1password': '7 Free Open-Source 1Password Alternatives (2026 Docker)',
+  notion: '11 Open-Source Notion Alternatives (2026 Self-Hosted)',
+  slack: '11 Open-Source Slack Alternatives (2026 Self-Hosted)',
+  dropbox: '9 Open-Source Dropbox Alternatives (2026 Self-Hosted)',
+};
+const CUSTOM_ALT_DESCS: Record<string, string> = {
+  postman: 'Compare 7 free, local-first alternatives to Postman (Bruno, Hoppscotch, Insomnia & Yaak) — Git-friendly collections, zero cloud lock-in & Docker self-hosting.',
+  'wayback-machine': 'Compare 5 free open-source alternatives to Wayback Machine (ArchiveBox, Wallabag, SingleFile & Browsertrix) to archive full web pages privately with Docker.',
+  sentry: 'Compare 3 lightweight self-hosted alternatives to Sentry (GlitchTip, Bugsink & OpenObserve) that drop RAM needs from 16GB down to a $5/mo 2GB VPS.',
+  amplitude: 'Compare 8 free open-source Amplitude alternatives (PostHog, Umami, Matomo & Plausible) with event funnels, session replay, Docker setup & zero per-seat fees.',
+  mixpanel: 'Compare free self-hosted alternatives to Mixpanel (PostHog, Umami, Matomo & Plausible) — own your product funnels & event data on a $5–$12/mo Linux VPS.',
+  lastpass: 'Compare 7 vetted open-source LastPass alternatives (Vaultwarden, Bitwarden, KeePassXC & Passbolt) — self-host unlimited team passwords on a $4/mo VPS.',
+};
+const defaultAltTitle = `${altApps.length} Open-Source ${alt.name} Alternatives (2026 Self-Hosted)`;
+const shortAltTitle = `${altApps.length} Open-Source ${alt.name} Alternatives (2026)`;
+const seoTitle = CUSTOM_ALT_TITLES[alt.slug] || (defaultAltTitle.length <= 60 ? defaultAltTitle : shortAltTitle.slice(0, 60));
+const rawAltDesc = CUSTOM_ALT_DESCS[alt.slug] || `Compare ${altApps.length} free self-hosted ${alt.name} alternatives (${topNames}) with Docker setup, licenses & ~$${alt.estYearlySavingsUsd.toLocaleString()}/yr team savings.`;
+const seoDesc = rawAltDesc.length > 155 ? rawAltDesc.slice(0, 152).replace(/\s+\S*$/, '') + '…' : rawAltDesc;
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDesc}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="text-xs text-slate-500 flex items-center gap-1.5">
+        <a href="/" class="hover:text-slate-900">Home</a>
+        <span>/</span>
+        <a href="/alternatives" class="hover:text-slate-900">SaaS Alternatives</a>
+        <span>/</span>
+        <span class="text-slate-900 font-medium">{alt.name}</span>
+      </nav>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span class="rounded border border-slate-900 bg-slate-900 px-2 py-0.5 text-white font-semibold">EN</span>
+        {(['de', 'ja', 'fr', 'es', 'zh'] as const).map((code) => (
+          <a
+            href={`/${code}/alternatives/${alt.slug}-open-source-alternatives`}
+            class="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600 hover:border-slate-400"
+          >
+            {code.toUpperCase()}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Hero Summary -->
+    <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+        Est. Team Savings: ~${alt.estYearlySavingsUsd.toLocaleString()}/year
+      </span>
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        Best Open-Source Alternatives to {alt.name}
+      </h1>
+      <p class="mt-3 max-w-3xl text-base text-slate-600 leading-relaxed">
+        {alt.pitch}
+      </p>
+
+      <!-- Above-the-Fold Quick Action Bar -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3 text-xs">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-800">
+          <span class="font-mono font-semibold text-emerald-800">🐳 {dockerCount}/{altApps.length} Docker-Ready</span>
+          <span class="text-slate-400">·</span>
+          <span>Replace {alt.name} on a <strong>$5/mo VPS</strong> (~${alt.estYearlySavingsUsd.toLocaleString()}/yr saved)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          {picks.mostPopular && (
+            <a
+              href={`/app/${picks.mostPopular.slug}`}
+              class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 transition-colors"
+            >
+              Top Pick: {picks.mostPopular.name} →
+            </a>
+          )}
+          <a
+            href="#savings-calc"
+            class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 transition-colors"
+          >
+            Savings Calculator ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Decision Picks (Plan C) -->
+      {picks.mostPopular && (
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+          <a href={`/app/${picks.mostPopular.slug}`} class="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4 hover:border-amber-300 transition-colors">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">🏆 Most Popular</p>
+            <p class="mt-1 text-base font-bold text-slate-900">{picks.mostPopular.name}</p>
+            <p class="mt-0.5 font-mono text-xs text-slate-600">
+              {picks.mostPopular.stars ? `★ ${formatStars(picks.mostPopular.stars)} Stars` : picks.mostPopular.license} · {picks.mostPopular.stack}
+            </p>
+          </a>
+          {picks.bestDocker && (
+            <a href={`/app/${picks.bestDocker.slug}`} class="rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 hover:border-sky-300 transition-colors">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-800">🐳 Best Docker Setup</p>
+              <p class="mt-1 text-base font-bold text-slate-900">{picks.bestDocker.name}</p>
+              <p class="mt-0.5 font-mono text-xs text-slate-600">
+                {picks.bestDocker.stars ? `★ ${formatStars(picks.bestDocker.stars)}` : 'Docker Ready'} · {picks.bestDocker.license}
+              </p>
+            </a>
+          )}
+          {picks.mostActive && (
+            <a href={`/app/${picks.mostActive.slug}`} class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 hover:border-emerald-300 transition-colors">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">⚡ Most Recently Active</p>
+              <p class="mt-1 text-base font-bold text-slate-900">{picks.mostActive.name}</p>
+              <p class="mt-0.5 font-mono text-xs text-slate-600">
+                {picks.mostActive.lastPush ? `Updated ${picks.mostActive.lastPush}` : picks.mostActive.license}
+              </p>
+            </a>
+          )}
+        </div>
+      )}
+
+      <!-- Side-by-Side Comparison Table -->
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 pr-4">Open-Source Tool</th>
+              <th class="py-2.5 pr-4">GitHub Stars</th>
+              <th class="py-2.5 pr-4">Updated</th>
+              <th class="py-2.5 pr-4">License</th>
+              <th class="py-2.5 pr-4">Stack</th>
+              <th class="py-2.5 pr-4">Docker</th>
+              <th class="py-2.5 text-right">Links</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {altApps.map((a) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 pr-4 font-semibold text-slate-900">
+                  <a href={`/app/${a.slug}`} class="inline-flex items-center gap-2 hover:text-emerald-700">
+                    <img src={getAppLogoUrl(a)} alt="" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 shrink-0 rounded border border-slate-200 bg-white object-contain" />
+                    <span>{a.name}</span>
+                  </a>
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs font-semibold text-amber-800">
+                  {a.stars ? `★ ${formatStars(a.stars)}` : '—'}
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-500">
+                  {a.lastPush ? a.lastPush.slice(0, 7) : '—'}
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-600">{a.license}</td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-600">{a.stack}</td>
+                <td class="py-3 pr-4 text-xs">
+                  {a.hasDocker ? (
+                    <span class="text-emerald-700 font-semibold">Yes</span>
+                  ) : (
+                    <span class="text-slate-400">Manual</span>
+                  )}
+                </td>
+                <td class="py-3 text-right text-xs font-semibold">
+                  <a href={`/app/${a.slug}`} class="text-emerald-700 hover:underline">Inspect →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {altCompares.length > 0 && (
+        <div class="mt-6 border-t border-slate-100 pt-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Head-to-Head Comparisons</p>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {altCompares.map((p) => (
+              <a href={`/compare/${p.slug}`} class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-900 hover:bg-white transition-colors">
+                {p.a.name} vs {p.b.name} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- High-Visibility Inline VPS Deploy Strip (Directly below Top Picks & Comparison Table) -->
+    <InlineVpsStrip
+      contextName={`your ${alt.name} alternative`}
+      recommendedSpec={`${featuredHosting.minRam} · ${featuredHosting.minCpu} (${featuredHosting.estVpsCost})`}
+      fromTag={`/alternatives/${alt.slug}-open-source-alternatives:inline_vps`}
+    />
+
+    {fieldNote && (
+      <section class="mt-8 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6 sm:p-7">
+        <span class="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+          2026 Migration &amp; Sizing Field Notes
+        </span>
+        <h2 class="mt-2.5 text-lg font-bold text-slate-900">{fieldNote.headline}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-700">{fieldNote.verdict}</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-700">
+          {fieldNote.bullets.map((b) => (
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 text-emerald-700 font-bold">•</span>
+              <span class="leading-relaxed">{b}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- L3 Commercial TCO Breakdown + 1-Click Docker Readiness & Contextual VPS Deploy -->
+    <section id="savings-calc" class="mt-8 grid gap-6 lg:grid-cols-12 items-start">
+      <!-- Left: Interactive TCO & 3-Tier Annual Savings Breakdown -->
+      <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+            2026 TCO Breakdown · SaaS vs. Self-Hosted VPS
+          </span>
+          <span class="font-mono text-[11px] text-slate-500">Zero per-seat fees</span>
+        </div>
+        <h2 class="mt-2.5 text-lg font-bold text-slate-900">
+          {alt.name} vs. Self-Hosting: Annual Team Cost Breakdown
+        </h2>
+
+        <!-- Interactive SaaS Savings Calculator -->
+        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex-1 min-w-[200px]">
+            <div class="flex items-center justify-between text-xs font-semibold text-emerald-950">
+              <label for="calc-seats">Team Size: <span id="calc-seats-val" class="font-mono text-emerald-700">10 seats</span></label>
+              <span id="calc-vps-lbl" class="font-mono text-[11px] text-emerald-700">VPS: $60/yr flat</span>
+            </div>
+            <input id="calc-seats" type="range" min="3" max="50" step="1" value="10" data-base-savings={alt.estYearlySavingsUsd} class="mt-2 w-full accent-emerald-700 cursor-pointer" />
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Net Annual Savings</p>
+            <p id="calc-savings-out" class="font-mono text-2xl font-bold text-emerald-900">${Math.max(0, alt.estYearlySavingsUsd - 60).toLocaleString()}/yr</p>
+          </div>
+        </div>
+
+        <!-- 3-Tier TCO Table -->
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th class="px-3 py-2 font-semibold">Team Size</th>
+                <th class="px-3 py-2 font-semibold">Est. {alt.name} / yr</th>
+                <th class="px-3 py-2 font-semibold">Self-Hosted VPS</th>
+                <th class="px-3 py-2 font-semibold text-right">Net Savings / yr</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              {tcoRows.map((row) => {
+                const net = Math.max(0, row.saasYr - row.vpsYr);
+                return (
+                  <tr>
+                    <td class="px-3 py-2.5 font-semibold text-slate-900">{row.seats}</td>
+                    <td class="px-3 py-2.5 font-mono text-rose-700">~${row.saasYr.toLocaleString()}/yr</td>
+                    <td class="px-3 py-2.5 font-mono text-slate-700">{row.vpsLabel}</td>
+                    <td class="px-3 py-2.5 font-mono font-bold text-emerald-700 text-right">${net.toLocaleString()}/yr</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-2.5 text-[11px] text-slate-500">
+          Estimates compare standard per-seat commercial SaaS tiers against a fixed-price NVMe Linux VPS running unlimited users with automatic HTTPS (Caddy/Traefik).
+        </p>
+
+        <script is:inline>
+          (function () {
+            var slider = document.getElementById('calc-seats');
+            var seatsLbl = document.getElementById('calc-seats-val');
+            var vpsLbl = document.getElementById('calc-vps-lbl');
+            var out = document.getElementById('calc-savings-out');
+            if (!slider || !seatsLbl || !out) return;
+            var base10 = Number(slider.getAttribute('data-base-savings')) || 1200;
+            function update() {
+              var seats = Number(slider.value) || 10;
+              var vpsYr = seats > 20 ? 144 : 60;
+              var saasYr = Math.round((base10 / 10) * seats);
+              var net = Math.max(0, saasYr - vpsYr);
+              seatsLbl.textContent = seats + ' seats';
+              if (vpsLbl) vpsLbl.textContent = 'VPS: $' + vpsYr + '/yr flat';
+              out.textContent = '$' + net.toLocaleString() + '/yr';
+            }
+            slider.addEventListener('input', update);
+            update();
+          })();
+        </script>
+      </div>
+
+      <!-- Right: Contextual "Deploy on a $5/mo VPS" + Docker Compose Readiness -->
+      <aside class="lg:col-span-5 rounded-2xl border border-emerald-300/80 bg-gradient-to-br from-emerald-50/80 via-white to-slate-50 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+            🐳 {dockerCount}/{altApps.length} Docker-Ready
+          </span>
+          <span class="font-mono text-[11px] font-medium text-slate-600">
+            Rec: {featuredHosting.minRam}
+          </span>
+        </div>
+        <h2 class="mt-2.5 text-lg font-bold text-slate-900">
+          Deploy on a $5/mo VPS in 5 Minutes
+        </h2>
+        <p class="mt-1 text-xs leading-relaxed text-slate-600">
+          Skip per-seat {alt.name} bills. Spin up {featuredDockerApp ? featuredDockerApp.name : `a ${alt.name} alternative`} via Docker Compose on your own EU/US NVMe server.
+        </p>
+
+        {composeReadyApps.length > 0 && (
+          <div class="mt-3.5 rounded-xl border border-slate-200 bg-slate-950 p-3 text-[11px] text-slate-200">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-emerald-400">
+              <span>Verified Docker Compose Files Ready</span>
+              <span>1-click copy</span>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              {composeReadyApps.map((ca) => (
+                <a
+                  href={`/app/${ca.slug}#docker-compose`}
+                  class="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] font-semibold text-white hover:border-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  {ca.name} YAML →
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="mt-4 space-y-2">
+          {VPS_AFFILIATES.map((vps, idx) => (
+            <a
+              href={`/api/go?p=${vps.slug}&from=${currentPathEnc}:tco`}
+              data-mf-affiliate={vps.slug}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all ${
+                idx === 0
+                  ? 'border-emerald-400 bg-white shadow-2xs hover:border-emerald-600'
+                  : 'border-slate-200 bg-white/90 hover:border-emerald-400'
+              }`}
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-900 truncate">{vps.name}</span>
+                  <span class="font-mono text-[11px] font-bold text-emerald-700 shrink-0">{vps.price}</span>
+                </div>
+                <p class="mt-0.5 font-mono text-[10px] text-slate-500 truncate">{vps.badge}</p>
+              </div>
+              <span class={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap ${
+                idx === 0 ? 'bg-slate-900 text-emerald-300' : 'bg-slate-100 text-slate-800'
+              }`}>
+                Deploy ↗
+              </span>
+            </a>
+          ))}
+        </div>
+        <p class="mt-3 text-[10px] text-slate-500">
+          Partner links may earn a commission at no extra cost · <a href="/disclosure" class="underline hover:text-slate-800">FTC disclosure</a>
+        </p>
+      </aside>
+    </section>
+
+    <!-- Detailed App Cards -->
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-slate-900">Detailed Breakdown ({altApps.length} Tools)</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {altApps.map((app) => <AppCard app={app} />)}
+      </div>
+    </section>
+
+    <!-- VPS Affiliate Box -->
+    <div id="vps-hosting" class="mt-10">
+      <VpsAffiliateBox
+        contextName={`Your ${alt.name} Alternative`}
+        recommendedRam={`${featuredHosting.minRam} · ${featuredHosting.minCpu}`}
+        savingsText={`Replace ${alt.name} and save up to $${alt.estYearlySavingsUsd.toLocaleString()}/year by hosting any of the tools above on a $5/month NVMe VPS.`}
+      />
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <div class="mt-4 space-y-5">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">{f.q}</h3>
+            <p class="mt-1 text-sm text-slate-600 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related SaaS Alternatives (Internal-Linking Cluster) -->
+    {relatedAlts.length > 0 && (
+      <section class="mt-12">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Related Open-Source SaaS Alternatives</h2>
+          <a href="/alternatives" class="text-xs font-semibold text-emerald-700 hover:underline">
+            All {alternatives.length} SaaS Hubs →
+          </a>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {relatedAlts.map((rel) => (
+            <a
+              href={`/alternatives/${rel.slug}-open-source-alternatives`}
+              class="rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-400 hover:shadow-xs transition-all"
+            >
+              <p class="text-sm font-bold text-slate-900">{rel.name} Alternatives</p>
+              <p class="mt-1 text-xs text-slate-500">
+                {rel.appSlugs.length} tools · Save ~${rel.estYearlySavingsUsd.toLocaleString()}/yr
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

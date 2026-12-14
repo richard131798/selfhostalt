@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { apps, categories, alternatives } from '../lib/catalog';
+---
+
+<BaseLayout title="About" description={`About ${SITE.name} — independent open-source & self-hosted software directory.`}>
+  <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">About {SITE.name}</h1>
+    <div class="mt-6 space-y-4 text-sm leading-relaxed text-slate-600">
+      <p>
+        <strong>{SITE.name}</strong> is an independent, fast, searchable directory indexing
+        <strong>{apps.length.toLocaleString()}+ vetted open-source, self-hosted applications</strong> across
+        <strong>{categories.length} categories</strong> and <strong>{alternatives.length} popular commercial SaaS tools</strong>,
+        available in 6 languages (English, Deutsch, 日本語, Français, Español, and 中文).
+      </p>
+      <p>
+        Modern SaaS per-seat pricing scales unpredictably for indie hackers, startups, and privacy-conscious teams.
+        Our mission is to help developers and teams discover production-ready open-source alternatives they can host
+        privately on their own Linux or Docker VPS with full data ownership.
+      </p>
+      <h2 class="pt-4 text-lg font-semibold text-slate-900">Data Sources & Attribution</h2>
+      <p>
+        Our software catalog is curated and enriched from the community-maintained
+        <a href="https://github.com/awesome-selfhosted/awesome-selfhosted" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline">Awesome-Selfhosted</a>
+        index (licensed under CC-BY-SA-3.0), combined with structured SaaS alternative mappings, Docker readiness indicators, and estimated annual team savings.
+      </p>
+      <h2 class="pt-4 text-lg font-semibold text-slate-900">Submit or Feature a Project</h2>
+      <p>
+        Maintain an open-source self-hosted tool? Submit it for free or reserve a featured placement on our
+        <a href="/submit" class="text-emerald-700 underline">Submit page</a>.
+        For inquiries or corrections, email <a href={`mailto:${SITE.contactEmail}`} class="text-emerald-700 underline">{SITE.contactEmail}</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

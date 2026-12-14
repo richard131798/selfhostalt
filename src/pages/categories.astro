@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categories } from '../lib/catalog';
+---
+
+<BaseLayout
+  title={`All ${categories.length} Self-Hosted Software Categories`}
+  description={`Browse all ${categories.length} categories of open-source self-hosted alternatives to commercial SaaS.`}
+>
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      All {categories.length} Open-Source Categories
+    </h1>
+    <p class="mt-2 text-sm text-slate-600">
+      Every category contains vetted free and open-source software you can host on your own server — 2026 directory updated across 84 categories, 100% free access ($0 signup) with starter Docker VPS footprints from ~2 GB RAM ($5/mo).
+    </p>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((cat) => (
+        <a
+          href={`/category/${cat.slug}`}
+          class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition-all hover:border-emerald-300 hover:shadow-xs"
+        >
+          <span class="font-medium text-sm text-slate-900 pr-3">{cat.name}</span>
+          <span class="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+            {cat.count}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

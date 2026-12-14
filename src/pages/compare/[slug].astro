@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import InlineVpsStrip from '../../components/InlineVpsStrip.astro';
+import VpsAffiliateBox from '../../components/VpsAffiliateBox.astro';
+import {
+  getComparePairs,
+  formatStars,
+  getActivityStatus,
+  getHostingProfile,
+  getLicenseSummary,
+  getAppLogoUrl,
+  alternatives,
+  type ComparePair,
+} from '../../lib/catalog';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return getComparePairs(120).map((pair) => ({
+    params: { slug: pair.slug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: ComparePair;
+}
+
+const { pair } = Astro.props;
+const { a, b, sharedSaaS } = pair;
+const hostA = getHostingProfile(a);
+const hostB = getHostingProfile(b);
+const licA = getLicenseSummary(a.license);
+const licB = getLicenseSummary(b.license);
+const actA = getActivityStatus(a.lastPush, a.archived);
+const actB = getActivityStatus(b.lastPush, b.archived);
+const logoA = getAppLogoUrl(a);
+const logoB = getAppLogoUrl(b);
+
+const popWinner = (a.stars || 0) >= (b.stars || 0) ? a : b;
+const freshWinner = (a.lastPush || '') >= (b.lastPush || '') ? a : b;
+const relatedAlts = alternatives.filter((alt) => sharedSaaS.includes(alt.name));
+
+const faqs = [
+  {
+    q: `${a.name} vs ${b.name}: which open-source tool is more popular?`,
+    a: `${popWinner.name} leads in community adoption with ${(popWinner.stars || 0).toLocaleString()} GitHub stars (compared to ${(popWinner.slug === a.slug ? b.stars : a.stars || 0)?.toLocaleString() || 'N/A'} for ${popWinner.slug === a.slug ? b.name : a.name}).`,
+  },
+  {
+    q: `Which is easier to self-host with Docker: ${a.name} or ${b.name}?`,
+    a: a.hasDocker && b.hasDocker
+      ? `Both ${a.name} (${hostA.minRam}) and ${b.name} (${hostB.minRam}) offer official Docker support for fast self-hosting on a Linux VPS.`
+      : a.hasDocker
+        ? `${a.name} provides official Docker support (${hostA.minRam}), while ${b.name} typically requires a ${hostB.deployMethod}.`
+        : `${b.name} provides official Docker support (${hostB.minRam}), while ${a.name} typically requires a ${hostA.deployMethod}.`,
+  },
+  {
+    q: `Are ${a.name} and ${b.name} free for commercial self-hosting?`,
+    a: `${a.name} uses the ${a.license} license (${licA.commercialOk}) and ${b.name} uses the ${b.license} license (${licB.commercialOk})`,
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Alternatives', item: `${SITE.url}/alternatives` },
+      { '@type': 'ListItem', position: 3, name: `${a.name} vs ${b.name}`, item: `${SITE.url}/compare/${pair.slug}` },
+    ],
+  },
+];
+const cmpTitle = `${a.name} vs ${b.name} (2026): Which Should You Self-Host?`;
+const rawCmpDesc = `Compare ${a.name} (${formatStars(a.stars)}★, ${hostA.minRam}) vs ${b.name} (${formatStars(b.stars)}★, ${hostB.minRam}): Docker setup, ${a.license} vs ${b.license} license & self-hosting verdict.`;
+const cmpDesc = rawCmpDesc.length > 158 ? rawCmpDesc.slice(0, 155).replace(/\s+\S*$/, '') + '…' : rawCmpDesc;
+---
+
+<BaseLayout
+  title={cmpTitle}
+  description={cmpDesc}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <nav class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <a href="/alternatives" class="hover:text-slate-900">SaaS Alternatives</a>
+      <span>/</span>
+      <span class="text-slate-900 font-medium">{a.name} vs {b.name}</span>
+    </nav>
+
+    <!-- Hero -->
+    <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      {sharedSaaS.length > 0 && (
+        <span class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+          Open-Source Alternatives to {sharedSaaS.slice(0, 2).join(' & ')}
+        </span>
+      )}
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        {a.name} vs {b.name}
+      </h1>
+      <p class="mt-2.5 text-sm leading-relaxed text-slate-600 max-w-3xl">
+        Objective, data-backed comparison of <strong>{a.name}</strong> and <strong>{b.name}</strong> based on real GitHub community adoption, maintenance activity, open-source licenses, and self-hosting hardware requirements.
+      </p>
+
+      <!-- Dual Summary Cards -->
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {[
+          { item: a, logo: logoA, host: hostA, act: actA },
+          { item: b, logo: logoB, host: hostB, act: actB },
+        ].map(({ item, logo, host, act }) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3">
+                {logo && (
+                  <img
+                    src={logo}
+                    alt={`${item.name} logo`}
+                    width="36"
+                    height="36"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-9 w-9 shrink-0 rounded-lg border border-slate-200 bg-white object-contain"
+                  />
+                )}
+                <div>
+                  <a href={`/app/${item.slug}`} class="text-lg font-bold text-slate-900 hover:text-emerald-700">
+                    {item.name}
+                  </a>
+                  <p class="font-mono text-xs text-slate-500">
+                    {item.stars ? `★ ${formatStars(item.stars)} Stars` : item.license} · {act.label}
+                  </p>
+                </div>
+              </div>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">{item.description}</p>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2 pt-3 border-t border-slate-200/70">
+              <a href={`/app/${item.slug}`} class="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+                Full Specs →
+              </a>
+              <a href={item.homepage} target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Website ↗
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- Head-to-Head Matrix -->
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-4 w-1/4">Dimension</th>
+              <th class="py-3 pr-4 w-3/8 text-slate-900">{a.name}</th>
+              <th class="py-3 w-3/8 text-slate-900">{b.name}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">GitHub Stars</td>
+              <td class="py-3 pr-4 font-mono font-semibold text-amber-800">{a.stars ? `★ ${a.stars.toLocaleString()}` : 'N/A'}</td>
+              <td class="py-3 font-mono font-semibold text-amber-800">{b.stars ? `★ ${b.stars.toLocaleString()}` : 'N/A'}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Forks</td>
+              <td class="py-3 pr-4 font-mono text-slate-700">{a.forks ? a.forks.toLocaleString() : '—'}</td>
+              <td class="py-3 font-mono text-slate-700">{b.forks ? b.forks.toLocaleString() : '—'}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Last Commit / Status</td>
+              <td class="py-3 pr-4 font-mono text-slate-700">{actA.label}{a.lastPush ? ` (${a.lastPush})` : ''}</td>
+              <td class="py-3 font-mono text-slate-700">{actB.label}{b.lastPush ? ` (${b.lastPush})` : ''}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Open-Source License</td>
+              <td class="py-3 pr-4 font-mono text-slate-700">{a.license}</td>
+              <td class="py-3 font-mono text-slate-700">{b.license}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Tech Stack</td>
+              <td class="py-3 pr-4 font-mono text-slate-700">{a.stack}</td>
+              <td class="py-3 font-mono text-slate-700">{b.stack}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Docker Ready</td>
+              <td class="py-3 pr-4">{a.hasDocker ? <span class="font-semibold text-emerald-700">Yes (Official)</span> : <span class="text-slate-400">Manual</span>}</td>
+              <td class="py-3">{b.hasDocker ? <span class="font-semibold text-emerald-700">Yes (Official)</span> : <span class="text-slate-400">Manual</span>}</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-slate-500">Recommended VPS</td>
+              <td class="py-3 pr-4 text-slate-700">{hostA.minRam} · {hostA.estVpsCost}</td>
+              <td class="py-3 text-slate-700">{hostB.minRam} · {hostB.estVpsCost}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Data-Driven Quick Verdict -->
+      <div class="mt-8 rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-5">
+        <h2 class="text-sm font-bold text-slate-900">Quick Verdict: When to Choose Which?</h2>
+        <ul class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pl-5">
+          <li><strong>Choose {popWinner.name}</strong> if you want the largest open-source community ({popWinner.stars ? `★ ${popWinner.stars.toLocaleString()} GitHub stars` : popWinner.license}) and proven ecosystem plugins.</li>
+          <li><strong>Choose {freshWinner.name}</strong> if recent release velocity matters most ({freshWinner.lastPush ? `last pushed ${freshWinner.lastPush}` : 'actively maintained'}).</li>
+          {relatedAlts.length > 0 && (
+            <li>
+              Want to compare more options? View all{' '}
+              <a href={`/alternatives/${relatedAlts[0].slug}-open-source-alternatives`} class="font-semibold text-emerald-800 underline">
+                open-source alternatives to {relatedAlts[0].name} →
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </section>
+
+    <InlineVpsStrip
+      contextName={`${a.name} or ${b.name}`}
+      recommendedSpec={`${hostA.minRam} / Docker`}
+      fromTag={`/compare/${pair.slug}`}
+    />
+
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+      <div class="mt-4 space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">{f.q}</h3>
+            <p class="mt-1 text-sm text-slate-600 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <div class="mt-8">
+      <VpsAffiliateBox
+        contextName={`${a.name} or ${b.name}`}
+        savingsText={`Host ${a.name} or ${b.name} privately on a single NVMe VPS (${hostA.estVpsCost}) with full data ownership.`}
+      />
+    </div>
+  </div>
+</BaseLayout>

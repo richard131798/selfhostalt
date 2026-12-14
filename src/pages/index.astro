@@ -1,0 +1,378 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AppCard from '../components/AppCard.astro';
+import VpsAffiliateBox from '../components/VpsAffiliateBox.astro';
+import { apps, categories, alternatives } from '../lib/catalog';
+import { SITE } from '../config/site';
+
+const topAlts = alternatives.slice(0, 16);
+const topCats = categories.slice(0, 18);
+const featuredApps = apps.filter((a) => a.replaces.length > 0 && a.hasDocker).slice(0, 12);
+
+// Compact search index for instant client-side filtering
+const searchIndex = apps.map((a) => ({
+  n: a.name,
+  s: a.slug,
+  d: a.description.slice(0, 140),
+  c: a.category,
+  l: a.license,
+  t: a.stack,
+  dk: a.hasDocker ? 1 : 0,
+  r: a.replaces.join(' '),
+}));
+
+const homeFaqs = [
+  {
+    q: 'How much can a 10-person team save by switching from SaaS to self-hosted open-source apps?',
+    a: 'Replacing 4–5 per-seat tools (docs, chat, analytics, project tracking, and photo storage) typically cuts annual spend from $3,600–$8,400/yr down to $120–$360/yr on a single 4 GB–8 GB RAM Linux VPS running Docker Compose, saving 85%–95% annually.',
+  },
+  {
+    q: 'What minimum VPS hardware is needed to run Docker self-hosted alternatives?',
+    a: 'Most lightweight Go, Rust, or Node.js tools (Plausible, Umami, Vaultwarden, NocoDB) run comfortably on a 2 vCPU / 2 GB RAM VPS ($5–$8/month). Media-heavy stacks like Immich or Nextcloud benefit from 4 vCPU / 4 GB–8 GB RAM and NVMe SSD storage.',
+  },
+  {
+    q: 'How does SelfHostAlt verify Docker support and open-source licenses?',
+    a: 'Every indexed project is cross-checked against upstream repository metadata for OSI/source-available license tags (MIT, Apache-2.0, AGPL-3.0, GPL-3.0), active deployment documentation, and official Docker or Docker Compose readiness.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.url,
+    description: SITE.description,
+    inLanguage: ['en', 'de', 'ja', 'fr', 'es', 'zh-Hans'],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE.url}/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/apple-touch-icon.png`,
+    email: SITE.contactEmail,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={SITE.name} description={SITE.description} jsonLd={jsonLd}>
+  <!-- Hero & Instant Search -->
+  <section class="border-b border-slate-200/80 bg-white">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
+      <div class="max-w-3xl">
+        <p class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          Updated Index · {apps.length.toLocaleString()} Verified Self-Hosted Apps · {categories.length} Categories
+        </p>
+        <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+          Find Open-Source Alternatives to Expensive SaaS.
+        </h1>
+        <p class="mt-4 text-base text-slate-600 leading-relaxed sm:text-lg">
+          Stop paying per-seat subscription taxes. Search {apps.length.toLocaleString()}+ vetted self-hosted applications, compare licenses and Docker support, and deploy privately on your own VPS.
+        </p>
+      </div>
+
+      <!-- Instant Search Bar -->
+      <div class="mt-8 max-w-2xl">
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <input
+            id="app-search-input"
+            type="search"
+            placeholder="Search by tool or SaaS to replace (e.g. Notion, Slack, Analytics, Docker)..."
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
+            <input id="docker-only-toggle" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            Docker Only
+          </label>
+        </div>
+        <p id="search-status" class="mt-2 text-xs text-slate-500"></p>
+      </div>
+
+      <!-- Live Search Results Container (hidden when query is empty) -->
+      <div id="search-results" class="mt-6 hidden grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </section>
+
+  <!-- High-CPC Commercial SaaS Alternatives -->
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          Popular Commercial SaaS Alternatives
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Direct open-source replacements with estimated annual savings and self-hosting guides.
+        </p>
+      </div>
+      <a href="/alternatives" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">
+        View all {alternatives.length} →
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+      {topAlts.map((alt) => (
+        <a
+          href={`/alternatives/${alt.slug}-open-source-alternatives`}
+          class="group rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-xs"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm text-slate-900 group-hover:text-emerald-700">
+              {alt.name}
+            </span>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700">
+              {alt.count} apps
+            </span>
+          </div>
+          <p class="mt-1.5 text-xs text-emerald-700 font-medium">
+            Save ~${alt.estYearlySavingsUsd.toLocaleString()}/yr
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Featured Docker-Ready Replacements -->
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          Featured Docker-Ready Replacements
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          Production-ready open-source tools you can spin up with Docker Compose in minutes.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredApps.map((app) => <AppCard app={app} />)}
+    </div>
+  </section>
+
+  <!-- VPS Affiliate Banner -->
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+    <VpsAffiliateBox contextName="Your Self-Hosted Stack" />
+  </section>
+
+  <!-- Browse by Category -->
+  <section class="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          Browse by Category
+        </h2>
+        <p class="mt-1 text-sm text-slate-600">
+          {categories.length} structured software categories covering analytics, CRM, DevOps, AI, and more.
+        </p>
+      </div>
+      <a href="/categories" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">
+        All {categories.length} categories →
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+      {topCats.map((cat) => (
+        <a
+          href={`/category/${cat.slug}`}
+          class="flex min-w-0 items-center justify-between overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm transition-all hover:border-slate-300 hover:bg-slate-50"
+        >
+          <span class="font-medium text-slate-800 truncate pr-2">{cat.name}</span>
+          <span class="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+            {cat.count}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Self-Hosted vs SaaS Cost & Hardware Benchmark -->
+  <section class="mx-auto max-w-7xl px-4 pt-14 pb-16 sm:px-6 space-y-10">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            2026 SaaS vs. Self-Hosted Cost &amp; Hardware Benchmarks
+          </h2>
+          <p class="mt-1 text-sm text-slate-600">
+            Real 10-seat annual subscription totals compared against Docker Compose deployments on a $6–$12/month Linux VPS.
+          </p>
+        </div>
+        <a href="/alternatives" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">
+          Browse All SaaS Alternatives →
+        </a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2.5 pr-4 font-semibold">Commercial SaaS</th>
+              <th class="py-2.5 pr-4 font-semibold">Top Open-Source Replacement</th>
+              <th class="py-2.5 pr-4 font-semibold">10-Seat SaaS / yr</th>
+              <th class="py-2.5 pr-4 font-semibold">Min VPS Hardware</th>
+              <th class="py-2.5 font-semibold">Est. Yearly Savings</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-800">
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Notion Plus</td>
+              <td class="py-2.5 pr-4">Outline / AppFlowy</td>
+              <td class="py-2.5 pr-4 font-mono">$1,200/yr</td>
+              <td class="py-2.5 pr-4 font-mono">2 vCPU · 2 GB RAM</td>
+              <td class="py-2.5 font-semibold text-emerald-700">~90% ($1,080/yr)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Slack Pro</td>
+              <td class="py-2.5 pr-4">Mattermost / Zulip</td>
+              <td class="py-2.5 pr-4 font-mono">$1,050/yr</td>
+              <td class="py-2.5 pr-4 font-mono">2 vCPU · 4 GB RAM</td>
+              <td class="py-2.5 font-semibold text-emerald-700">~88% ($920/yr)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Airtable Team</td>
+              <td class="py-2.5 pr-4">NocoDB / Baserow</td>
+              <td class="py-2.5 pr-4 font-mono">$2,400/yr</td>
+              <td class="py-2.5 pr-4 font-mono">2 vCPU · 2 GB RAM</td>
+              <td class="py-2.5 font-semibold text-emerald-700">~94% ($2,256/yr)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Google Analytics / Mixpanel</td>
+              <td class="py-2.5 pr-4">Plausible / Umami</td>
+              <td class="py-2.5 pr-4 font-mono">$1,080/yr</td>
+              <td class="py-2.5 pr-4 font-mono">1 vCPU · 1 GB RAM</td>
+              <td class="py-2.5 font-semibold text-emerald-700">~93% ($1,008/yr)</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">1Password Business</td>
+              <td class="py-2.5 pr-4">Vaultwarden</td>
+              <td class="py-2.5 pr-4 font-mono">$960/yr</td>
+              <td class="py-2.5 pr-4 font-mono">1 vCPU · 512 MB RAM</td>
+              <td class="py-2.5 font-semibold text-emerald-700">~94% ($900/yr)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">5-Point Production Self-Hosting Checklist</h2>
+        <ul class="space-y-2 text-sm text-slate-600 list-disc pl-5">
+          <li><strong>Isolate with Docker Compose:</strong> Pin image tags and keep persistent volumes under <code>/srv/docker/</code> for predictable upgrades in under 5 mins.</li>
+          <li><strong>Terminate TLS automatically:</strong> Front containers with Caddy or Traefik for zero-maintenance Let's Encrypt HTTPS certificates.</li>
+          <li><strong>Schedule 24-hour off-site backups:</strong> Sync encrypted PostgreSQL/SQLite snapshots daily to S3-compatible object storage (R2 or Backblaze B2).</li>
+          <li><strong>Size RAM with 30% headroom:</strong> Start at 2 GB–4 GB RAM ($5–$12/mo) for 3–5 small-team apps so OOM kills never interrupt background workers.</li>
+          <li><strong>Audit license &amp; data export:</strong> Confirm MIT, Apache-2.0, or AGPL-3.0 terms and test full JSON/SQL export before migrating production data.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">Frequently Asked Questions</h2>
+        <div class="divide-y divide-slate-100">
+          {homeFaqs.map((f) => (
+            <div class="py-3 first:pt-0 last:pb-0 space-y-1">
+              <h3 class="text-sm font-semibold text-slate-900">{f.q}</h3>
+              <p class="text-xs sm:text-sm leading-relaxed text-slate-600">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ searchIndex }}>
+    const input = document.getElementById('app-search-input');
+    const dockerToggle = document.getElementById('docker-only-toggle');
+    const status = document.getElementById('search-status');
+    const container = document.getElementById('search-results');
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function runSearch() {
+      const q = (input.value || '').trim().toLowerCase();
+      const dockerOnly = dockerToggle.checked;
+      if (!q && !dockerOnly) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        status.textContent = '';
+        return;
+      }
+
+      const terms = q.split(/\s+/).filter(Boolean);
+      const matches = searchIndex.filter((item) => {
+        if (dockerOnly && !item.dk) return false;
+        if (!terms.length) return true;
+        const hay = `${item.n} ${item.d} ${item.c} ${item.r} ${item.l} ${item.t}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      });
+
+      status.textContent = `Showing ${Math.min(matches.length, 24)} of ${matches.length} matching apps`;
+      if (q.length >= 3 && matches.length === 0) {
+        scheduleEmptySearchReport(q);
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = matches
+        .slice(0, 24)
+        .map(
+          (a) => `
+          <a href="${'/app/' + escapeHtml(a.s)}" class="block rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-400 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-sm text-slate-900">${escapeHtml(a.n)}</span>
+              ${a.dk ? '<span class="rounded bg-sky-50 px-1.5 py-0.5 font-mono text-[10px] text-sky-700 border border-sky-200/70">Docker</span>' : ''}
+            </div>
+            <p class="mt-1.5 text-xs text-slate-600 line-clamp-2">${escapeHtml(a.d)}</p>
+            <div class="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-500">
+              <span>${escapeHtml(a.l)}</span>
+              <span class="truncate max-w-[140px]">${escapeHtml(a.c)}</span>
+            </div>
+          </a>`
+        )
+        .join('');
+    }
+
+    let emptyTimer = null;
+    let emptySent = Number(sessionStorage.getItem('sha_empty_q') || '0');
+    function scheduleEmptySearchReport(query) {
+      if (emptySent >= 3) return;
+      clearTimeout(emptyTimer);
+      emptyTimer = setTimeout(() => {
+        const clean = query.replace(/[^a-z0-9 .+\-_]/gi, '').trim().slice(0, 48);
+        if (clean.length < 3 || emptySent >= 3) return;
+        emptySent += 1;
+        try { sessionStorage.setItem('sha_empty_q', String(emptySent)); } catch {}
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'search_empty', path: window.location.pathname, partner: clean }),
+          keepalive: true,
+        }).catch(() => {});
+      }, 1200);
+    }
+
+    input.addEventListener('input', runSearch);
+    dockerToggle.addEventListener('change', runSearch);
+  </script>
+</BaseLayout>

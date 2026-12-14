@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="Affiliate & Sponsorship Disclosure" description={`Transparency and affiliate disclosure for ${SITE.name}.`}>
+  <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">Affiliate &amp; Sponsorship Disclosure</h1>
+    <div class="mt-6 space-y-4 text-sm leading-relaxed text-slate-600">
+      <p>
+        <strong>{SITE.name}</strong> is 100% free to browse and search. To cover infrastructure costs and keep our index of
+        1,268+ open-source alternatives continuously updated, we participate in affiliate programs and offer clearly labeled sponsorships.
+      </p>
+      <h2 class="pt-4 text-lg font-semibold text-slate-900">Affiliate Links</h2>
+      <p>
+        Some outbound links to cloud VPS hosting providers, managed open-source hosts, VPNs, and domain registrars (including
+        Hostinger, Hetzner, DigitalOcean, Elestio, Vultr, Cloudways, NordVPN, and Namecheap) are affiliate links marked with
+        <code>rel="noopener sponsored"</code>. If you purchase a plan through these links, we may earn a commission at
+        <strong>no additional cost to you</strong>.
+      </p>
+      <h2 class="pt-4 text-lg font-semibold text-slate-900">Featured Listings &amp; Developer Ads</h2>
+      <p>
+        Open-source maintainers and commercial-open-source teams can purchase a Featured Listing via <code>/submit</code>.
+        We may also display privacy-friendly developer sponsorships (such as EthicalAds or Carbon Ads). All sponsored slots
+        are clearly labeled as <strong>Sponsored</strong> and never influence our open-source license or technical metadata.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

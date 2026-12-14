@@ -1,0 +1,1512 @@
+[
+  {
+    "name": "Google Analytics",
+    "slug": "google-analytics",
+    "count": 10,
+    "appSlugs": [
+      "umami",
+      "plausible-analytics",
+      "matomo",
+      "rybbit",
+      "goatcounter",
+      "offen",
+      "liwan",
+      "hitkeep",
+      "swetrix",
+      "d8a-tech"
+    ],
+    "estYearlySavingsUsd": 600,
+    "pitch": "Privacy-first, cookie-free web analytics you own 100% — no GDPR banners, no sampling."
+  },
+  {
+    "name": "Notion",
+    "slug": "notion",
+    "count": 11,
+    "appSlugs": [
+      "appflowy",
+      "siyuan",
+      "triliumnext-notes",
+      "wiki-js",
+      "docmost-community-edition",
+      "silverbullet",
+      "outline-server",
+      "colanode",
+      "notediscovery",
+      "atomic-server",
+      "bookstack"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Own your company wiki, docs, and knowledge base on your own server with zero per-seat fees."
+  },
+  {
+    "name": "Slack",
+    "slug": "slack",
+    "count": 11,
+    "appSlugs": [
+      "rocket-chat",
+      "huly",
+      "zulip",
+      "activepieces",
+      "apprise",
+      "automatisch",
+      "element",
+      "colanode",
+      "talkyard",
+      "fredy",
+      "chiefonboarding"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Unlimited message history, channels, and team chat without paying $8.75/user/month."
+  },
+  {
+    "name": "Zapier",
+    "slug": "zapier",
+    "count": 5,
+    "appSlugs": [
+      "huginn",
+      "kestra",
+      "activepieces",
+      "automatisch",
+      "flowctl"
+    ],
+    "estYearlySavingsUsd": 2388,
+    "pitch": "Run unlimited workflow automations with zero per-task overage charges."
+  },
+  {
+    "name": "Dropbox",
+    "slug": "dropbox",
+    "count": 9,
+    "appSlugs": [
+      "syncthing",
+      "nextcloud",
+      "seafile",
+      "filestash",
+      "owncloud",
+      "opencloud",
+      "nextcloud-memories",
+      "nextcloudpi",
+      "papermerge"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Private cloud file sync and sharing on cheap object storage or your own VPS."
+  },
+  {
+    "name": "Google Drive",
+    "slug": "google-drive",
+    "count": 9,
+    "appSlugs": [
+      "nextcloud",
+      "seafile",
+      "filestash",
+      "owncloud",
+      "cryptpad",
+      "opencloud",
+      "nextcloud-memories",
+      "nextcloudpi",
+      "papermerge"
+    ],
+    "estYearlySavingsUsd": 1728,
+    "pitch": "Full file sync, collaborative office editing, and zero third-party scanning."
+  },
+  {
+    "name": "Jira",
+    "slug": "jira",
+    "count": 10,
+    "appSlugs": [
+      "plane",
+      "huly",
+      "super-productivity",
+      "openproject",
+      "leantime",
+      "vikunja",
+      "invoiceplane",
+      "paca",
+      "redmine",
+      "taiga"
+    ],
+    "estYearlySavingsUsd": 1920,
+    "pitch": "Fast, clean issue tracking and sprint management without enterprise bloat."
+  },
+  {
+    "name": "Trello",
+    "slug": "trello",
+    "count": 10,
+    "appSlugs": [
+      "plane",
+      "activepieces",
+      "wekan",
+      "kanboard",
+      "vikunja",
+      "kan",
+      "nullboard",
+      "invoiceplane",
+      "paca",
+      "tellor"
+    ],
+    "estYearlySavingsUsd": 1200,
+    "pitch": "Self-hosted Kanban boards for unlimited team members and private projects."
+  },
+  {
+    "name": "Airtable",
+    "slug": "airtable",
+    "count": 8,
+    "appSlugs": [
+      "chartdb",
+      "bytebase",
+      "grist",
+      "adminer",
+      "cloudbeaver",
+      "chartbrew",
+      "azimutt",
+      "baserow"
+    ],
+    "estYearlySavingsUsd": 2880,
+    "pitch": "Turn Postgres/MySQL into a collaborative spreadsheet database with no row limits."
+  },
+  {
+    "name": "Mailchimp",
+    "slug": "mailchimp",
+    "count": 5,
+    "appSlugs": [
+      "listmonk",
+      "postal",
+      "mautic",
+      "dittofeed",
+      "keila"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Send newsletters and drip campaigns via AWS SES/SMTP at 1/10th the cost."
+  },
+  {
+    "name": "Calendly",
+    "slug": "calendly",
+    "count": 8,
+    "appSlugs": [
+      "cal-diy",
+      "qloapps",
+      "rallly",
+      "easy-appointments",
+      "hi-events",
+      "alf-io",
+      "librebooking",
+      "chobble-tickets"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "White-label booking and scheduling pages with full calendar sync."
+  },
+  {
+    "name": "Salesforce",
+    "slug": "salesforce",
+    "count": 6,
+    "appSlugs": [
+      "twenty",
+      "odoo",
+      "erpnext",
+      "krayin",
+      "suitecrm",
+      "espocrm"
+    ],
+    "estYearlySavingsUsd": 6000,
+    "pitch": "Own your customer pipeline and CRM data without $150/seat lock-in."
+  },
+  {
+    "name": "HubSpot",
+    "slug": "hubspot",
+    "count": 5,
+    "appSlugs": [
+      "twenty",
+      "mautic",
+      "suitecrm",
+      "espocrm",
+      "dittofeed"
+    ],
+    "estYearlySavingsUsd": 5400,
+    "pitch": "Self-hosted CRM and marketing automation without contact-tier pricing traps."
+  },
+  {
+    "name": "Zendesk",
+    "slug": "zendesk",
+    "count": 8,
+    "appSlugs": [
+      "zammad",
+      "freescout",
+      "frappe-helpdesk",
+      "itflow",
+      "bugzilla",
+      "tiledesk",
+      "bugpin",
+      "glitchtip"
+    ],
+    "estYearlySavingsUsd": 4200,
+    "pitch": "Omnichannel helpdesk and live chat with full ownership of customer conversations."
+  },
+  {
+    "name": "Intercom",
+    "slug": "intercom",
+    "count": 8,
+    "appSlugs": [
+      "zammad",
+      "freescout",
+      "frappe-helpdesk",
+      "itflow",
+      "bugzilla",
+      "tiledesk",
+      "bugpin",
+      "glitchtip"
+    ],
+    "estYearlySavingsUsd": 4788,
+    "pitch": "Live chat, shared inbox, and AI support without per-seat + per-resolution billing."
+  },
+  {
+    "name": "Buffer",
+    "slug": "buffer",
+    "count": 8,
+    "appSlugs": [
+      "postiz",
+      "countly-community-edition",
+      "dreeve",
+      "aptabase",
+      "socioboard",
+      "daily-stars-explorer",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 1188,
+    "pitch": "Schedule and cross-post social media content across platforms with zero channel limits."
+  },
+  {
+    "name": "Hootsuite",
+    "slug": "hootsuite",
+    "count": 8,
+    "appSlugs": [
+      "postiz",
+      "countly-community-edition",
+      "dreeve",
+      "aptabase",
+      "socioboard",
+      "daily-stars-explorer",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 2988,
+    "pitch": "Social media publishing and analytics you host yourself for a fraction of the cost."
+  },
+  {
+    "name": "Mixpanel",
+    "slug": "mixpanel",
+    "count": 5,
+    "appSlugs": [
+      "posthog",
+      "umami",
+      "countly-community-edition",
+      "aptabase",
+      "swetrix"
+    ],
+    "estYearlySavingsUsd": 3360,
+    "pitch": "Product analytics, funnels, and session replay with full data residency."
+  },
+  {
+    "name": "Amplitude",
+    "slug": "amplitude",
+    "count": 8,
+    "appSlugs": [
+      "posthog",
+      "matomo",
+      "countly-community-edition",
+      "dreeve",
+      "aptabase",
+      "daily-stars-explorer",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 3600,
+    "pitch": "Self-hosted event analytics and user behavior tracking without event-volume tax."
+  },
+  {
+    "name": "1Password",
+    "slug": "1password",
+    "count": 7,
+    "appSlugs": [
+      "vaultwarden",
+      "bitwarden",
+      "passbolt",
+      "aliasvault",
+      "teampass",
+      "passit",
+      "psono"
+    ],
+    "estYearlySavingsUsd": 1152,
+    "pitch": "Zero-knowledge password vault for teams and families hosted on your own hardware."
+  },
+  {
+    "name": "LastPass",
+    "slug": "lastpass",
+    "count": 7,
+    "appSlugs": [
+      "vaultwarden",
+      "bitwarden",
+      "passbolt",
+      "aliasvault",
+      "teampass",
+      "passit",
+      "psono"
+    ],
+    "estYearlySavingsUsd": 864,
+    "pitch": "Audited open-source password manager with full control over encrypted vaults."
+  },
+  {
+    "name": "Zoom",
+    "slug": "zoom",
+    "count": 7,
+    "appSlugs": [
+      "jitsi-meet",
+      "bigbluebutton",
+      "mirotalk-p2p",
+      "mirotalk-sfu",
+      "jitsi-video-bridge",
+      "galene",
+      "mirotalk-c2c"
+    ],
+    "estYearlySavingsUsd": 1920,
+    "pitch": "End-to-end encrypted video meetings right in the browser with no 40-minute limits."
+  },
+  {
+    "name": "GitHub",
+    "slug": "github",
+    "count": 12,
+    "appSlugs": [
+      "gitea",
+      "gogs",
+      "openproject",
+      "onedev",
+      "gitbucket",
+      "octobox",
+      "ideon",
+      "daily-stars-explorer",
+      "snipo",
+      "gobookmarks",
+      "forgejo",
+      "gitlab"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Self-hosted Git repositories, CI/CD pipelines, and issue tracking behind your firewall."
+  },
+  {
+    "name": "Typeform",
+    "slug": "typeform",
+    "count": 5,
+    "appSlugs": [
+      "formbricks",
+      "typebot",
+      "heyform",
+      "opnform",
+      "limesurvey"
+    ],
+    "estYearlySavingsUsd": 1188,
+    "pitch": "Beautiful conversational forms and surveys with unlimited responses."
+  },
+  {
+    "name": "Google Forms",
+    "slug": "google-forms",
+    "count": 8,
+    "appSlugs": [
+      "formbricks",
+      "heyform",
+      "opnform",
+      "limesurvey",
+      "bracket",
+      "claper",
+      "christmas-community",
+      "bitpoll"
+    ],
+    "estYearlySavingsUsd": 720,
+    "pitch": "Privacy-friendly self-hosted forms, surveys, and quizzes with full data export."
+  },
+  {
+    "name": "Shopify",
+    "slug": "shopify",
+    "count": 8,
+    "appSlugs": [
+      "medusajs",
+      "bagisto",
+      "saleor",
+      "woocommerce",
+      "prestashop",
+      "vendure",
+      "opencart",
+      "medusa"
+    ],
+    "estYearlySavingsUsd": 3588,
+    "pitch": "Zero transaction fees and full checkout customization on your own storefront."
+  },
+  {
+    "name": "Google Photos",
+    "slug": "google-photos",
+    "count": 7,
+    "appSlugs": [
+      "immich",
+      "photoprism",
+      "ente",
+      "librephotos",
+      "lychee",
+      "piwigo",
+      "immich-kiosk"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "AI-powered face/object search and mobile photo backup on your own drive."
+  },
+  {
+    "name": "Spotify",
+    "slug": "spotify",
+    "count": 12,
+    "appSlugs": [
+      "jellyfin",
+      "navidrome-music-server",
+      "koel",
+      "mopidy",
+      "ampache",
+      "gonic",
+      "swingmusic",
+      "downtify",
+      "stretto",
+      "lidify",
+      "trackwatch",
+      "funkwhale"
+    ],
+    "estYearlySavingsUsd": 1584,
+    "pitch": "Stream your personal lossless music library anywhere with zero subscription fees."
+  },
+  {
+    "name": "Netflix",
+    "slug": "netflix",
+    "count": 8,
+    "appSlugs": [
+      "jellyfin",
+      "kodi",
+      "kyoo",
+      "gerbera",
+      "karaoke-eternal",
+      "cmyflix",
+      "clipbucket",
+      "icecast-2"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Organize and stream your personal media library across every TV and phone."
+  },
+  {
+    "name": "Pocket",
+    "slug": "pocket",
+    "count": 5,
+    "appSlugs": [
+      "karakeep",
+      "linkwarden",
+      "wallabag",
+      "linkding",
+      "readeck"
+    ],
+    "estYearlySavingsUsd": 720,
+    "pitch": "Save articles, bookmarks, and full-page snapshots permanently without link rot."
+  },
+  {
+    "name": "Evernote",
+    "slug": "evernote",
+    "count": 5,
+    "appSlugs": [
+      "memos",
+      "joplin",
+      "siyuan",
+      "triliumnext-notes",
+      "standard-notes"
+    ],
+    "estYearlySavingsUsd": 1560,
+    "pitch": "Markdown notes, web clipping, and end-to-end sync across desktop and mobile."
+  },
+  {
+    "name": "DocuSign",
+    "slug": "docusign",
+    "count": 8,
+    "appSlugs": [
+      "docuseal",
+      "bentopdf",
+      "documenso",
+      "gotenberg",
+      "opensign",
+      "docspell",
+      "everydocs",
+      "bottle-rocket"
+    ],
+    "estYearlySavingsUsd": 2880,
+    "pitch": "Legally binding PDF e-signatures hosted privately with zero per-envelope fees."
+  },
+  {
+    "name": "Figma",
+    "slug": "figma",
+    "count": 7,
+    "appSlugs": [
+      "penpot",
+      "etherpad",
+      "grist",
+      "cryptpad",
+      "onlyoffice",
+      "collabora-online-development-edition",
+      "digislides"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Open-standards SVG/CSS design and prototyping for product teams."
+  },
+  {
+    "name": "Bitly",
+    "slug": "bitly",
+    "count": 8,
+    "appSlugs": [
+      "yourls",
+      "kutt",
+      "shlink",
+      "chhoto-url",
+      "bit",
+      "clink",
+      "flink",
+      "rs-short"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Branded short links and click analytics on your own custom domain."
+  },
+  {
+    "name": "Sentry",
+    "slug": "sentry",
+    "count": 3,
+    "appSlugs": [
+      "rustrak",
+      "glitchtip",
+      "sentryshot"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Real-time application error tracking and performance monitoring."
+  },
+  {
+    "name": "QuickBooks",
+    "slug": "quickbooks",
+    "count": 3,
+    "appSlugs": [
+      "actual",
+      "firefly-iii",
+      "bigcapital"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Self-hosted double-entry accounting, invoicing, and expense tracking."
+  },
+  {
+    "name": "FreshBooks",
+    "slug": "freshbooks",
+    "count": 8,
+    "appSlugs": [
+      "activitywatch",
+      "solidtime",
+      "ever-gauzy",
+      "kimai",
+      "beaver-habit-tracker",
+      "timetagger",
+      "traggo",
+      "timetracker"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Client invoicing, time tracking, and payment links with zero monthly SaaS tax."
+  },
+  {
+    "name": "ChatGPT",
+    "slug": "chatgpt",
+    "count": 6,
+    "appSlugs": [
+      "ollama",
+      "anythingllm",
+      "librechat",
+      "janus",
+      "django-wiki",
+      "django-crm"
+    ],
+    "estYearlySavingsUsd": 2880,
+    "pitch": "Private AI chat interfaces connected to local Ollama models or BYOK APIs."
+  },
+  {
+    "name": "Confluence",
+    "slug": "confluence",
+    "count": 6,
+    "appSlugs": [
+      "wiki-js",
+      "docmost-community-edition",
+      "outline-server",
+      "xwiki",
+      "bookstack",
+      "mediawiki"
+    ],
+    "estYearlySavingsUsd": 1920,
+    "pitch": "Structured team wikis and technical documentation hosted on your own VPS."
+  },
+  {
+    "name": "Linear",
+    "slug": "linear",
+    "count": 8,
+    "appSlugs": [
+      "plane",
+      "gitea",
+      "huly",
+      "tiddlywiki",
+      "vikunja",
+      "invoiceplane",
+      "forgejo",
+      "feather-wiki"
+    ],
+    "estYearlySavingsUsd": 1920,
+    "pitch": "Fast keyboard-first issue tracking and product roadmaps you self-host."
+  },
+  {
+    "name": "Asana",
+    "slug": "asana",
+    "count": 6,
+    "appSlugs": [
+      "plane",
+      "openproject",
+      "leantime",
+      "vikunja",
+      "invoiceplane",
+      "taiga"
+    ],
+    "estYearlySavingsUsd": 2640,
+    "pitch": "Project timelines, task assignments, and team collaboration without per-seat bills."
+  },
+  {
+    "name": "Monday.com",
+    "slug": "monday-com",
+    "count": 5,
+    "appSlugs": [
+      "plane",
+      "openproject",
+      "invoiceplane",
+      "baserow",
+      "taiga"
+    ],
+    "estYearlySavingsUsd": 2880,
+    "pitch": "Work OS boards, CRM tables, and project views hosted privately."
+  },
+  {
+    "name": "ClickUp",
+    "slug": "clickup",
+    "count": 6,
+    "appSlugs": [
+      "appflowy",
+      "plane",
+      "openproject",
+      "vikunja",
+      "invoiceplane",
+      "paca"
+    ],
+    "estYearlySavingsUsd": 2280,
+    "pitch": "All-in-one docs, tasks, and sprints running on your own infrastructure."
+  },
+  {
+    "name": "Basecamp",
+    "slug": "basecamp",
+    "count": 6,
+    "appSlugs": [
+      "nextcloud",
+      "openproject",
+      "leantime",
+      "nextcloud-memories",
+      "nextcloudpi",
+      "taiga"
+    ],
+    "estYearlySavingsUsd": 3588,
+    "pitch": "Calm project management, message boards, and file sharing for flat VPS cost."
+  },
+  {
+    "name": "Substack",
+    "slug": "substack",
+    "count": 5,
+    "appSlugs": [
+      "ghost",
+      "listmonk",
+      "ghostfolio",
+      "writefreely",
+      "keila"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Publish paid newsletters and blogs with zero 10% platform revenue cut."
+  },
+  {
+    "name": "Medium",
+    "slug": "medium",
+    "count": 8,
+    "appSlugs": [
+      "ghost",
+      "wordpress",
+      "manticore-search",
+      "ghostfolio",
+      "writefreely",
+      "bigcapital",
+      "backdrop-cms",
+      "grr"
+    ],
+    "estYearlySavingsUsd": 720,
+    "pitch": "Own your publication, custom domain, and subscriber list permanently."
+  },
+  {
+    "name": "WordPress.com",
+    "slug": "wordpress-com",
+    "count": 5,
+    "appSlugs": [
+      "strapi",
+      "ghost",
+      "payload-cms",
+      "wagtail",
+      "ghostfolio"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Self-hosted CMS and publishing engines with full theme and plugin freedom."
+  },
+  {
+    "name": "Contentful",
+    "slug": "contentful",
+    "count": 8,
+    "appSlugs": [
+      "strapi",
+      "payload-cms",
+      "apostrophe",
+      "backdrop-cms",
+      "automad",
+      "cockpit",
+      "alfresco-community-edition",
+      "pocketbase"
+    ],
+    "estYearlySavingsUsd": 3600,
+    "pitch": "Headless CMS with REST & GraphQL APIs hosted on your own Postgres database."
+  },
+  {
+    "name": "Sanity",
+    "slug": "sanity",
+    "count": 8,
+    "appSlugs": [
+      "strapi",
+      "payload-cms",
+      "apostrophe",
+      "bludit",
+      "backdrop-cms",
+      "automad",
+      "alfresco-community-edition",
+      "pocketbase"
+    ],
+    "estYearlySavingsUsd": 3000,
+    "pitch": "Structured content studio and headless API without API request overages."
+  },
+  {
+    "name": "Firebase",
+    "slug": "firebase",
+    "count": 8,
+    "appSlugs": [
+      "appwrite",
+      "bytebase",
+      "adminer",
+      "trailbase",
+      "azimutt",
+      "nona",
+      "pocketbase",
+      "baserow"
+    ],
+    "estYearlySavingsUsd": 2400,
+    "pitch": "Realtime database, auth, storage, and edge functions you self-host cleanly."
+  },
+  {
+    "name": "Retool",
+    "slug": "retool",
+    "count": 8,
+    "appSlugs": [
+      "appwrite",
+      "appsmith",
+      "tooljet",
+      "halo",
+      "manifest",
+      "sqlpage",
+      "saltcorn",
+      "pocketbase"
+    ],
+    "estYearlySavingsUsd": 4200,
+    "pitch": "Build internal admin panels and SQL dashboards on your own servers."
+  },
+  {
+    "name": "Tableau",
+    "slug": "tableau",
+    "count": 8,
+    "appSlugs": [
+      "superset",
+      "metabase",
+      "redash",
+      "countly-community-edition",
+      "aptabase",
+      "shaper",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 5040,
+    "pitch": "Self-hosted BI dashboards, SQL queries, and visual charts for teams."
+  },
+  {
+    "name": "Power BI",
+    "slug": "power-bi",
+    "count": 8,
+    "appSlugs": [
+      "superset",
+      "metabase",
+      "redash",
+      "countly-community-edition",
+      "aptabase",
+      "shaper",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 3600,
+    "pitch": "Open-source business intelligence and interactive SQL reporting."
+  },
+  {
+    "name": "Looker",
+    "slug": "looker",
+    "count": 8,
+    "appSlugs": [
+      "superset",
+      "metabase",
+      "redash",
+      "countly-community-edition",
+      "aptabase",
+      "daily-stars-explorer",
+      "d8a-tech",
+      "analog"
+    ],
+    "estYearlySavingsUsd": 6000,
+    "pitch": "Modern BI exploration and embedded dashboards without enterprise contracts."
+  },
+  {
+    "name": "PagerDuty",
+    "slug": "pagerduty",
+    "count": 7,
+    "appSlugs": [
+      "karakeep",
+      "healthchecks",
+      "ezbookkeeping",
+      "keeper-sh",
+      "shkeeper",
+      "task-keeper",
+      "hitkeep"
+    ],
+    "estYearlySavingsUsd": 3000,
+    "pitch": "Uptime checks, incident alerts, and on-call notifications on your own VPS."
+  },
+  {
+    "name": "Pingdom",
+    "slug": "pingdom",
+    "count": 1,
+    "appSlugs": [
+      "healthchecks"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Website uptime monitoring and latency alerts from your own servers."
+  },
+  {
+    "name": "LaunchDarkly",
+    "slug": "launchdarkly",
+    "count": 6,
+    "appSlugs": [
+      "posthog",
+      "flagsmith",
+      "flipt",
+      "go-feature-flag",
+      "featbit",
+      "nona"
+    ],
+    "estYearlySavingsUsd": 3600,
+    "pitch": "Feature flags, gradual rollouts, and A/B experiments without per-seat pricing."
+  },
+  {
+    "name": "Postman",
+    "slug": "postman",
+    "count": 8,
+    "appSlugs": [
+      "hoppscotch-community-edition",
+      "kong",
+      "hasura",
+      "lura",
+      "fusio",
+      "dreamfactory",
+      "graphweaver",
+      "aastro"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Open-source API client, testing, and documentation you can self-host."
+  },
+  {
+    "name": "WeTransfer",
+    "slug": "wetransfer",
+    "count": 5,
+    "appSlugs": [
+      "gokapi",
+      "chibisafe",
+      "projectsend",
+      "pingvin-share-x",
+      "sendmail"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Drag-and-drop encrypted file sharing with custom expiry and zero size caps."
+  },
+  {
+    "name": "Pastebin",
+    "slug": "pastebin",
+    "count": 11,
+    "appSlugs": [
+      "privatebin",
+      "opengist",
+      "bytestash",
+      "rustypaste",
+      "wastebin",
+      "dpaste",
+      "paaster",
+      "pastefy",
+      "chiyogami",
+      "binpastes",
+      "pacebin"
+    ],
+    "estYearlySavingsUsd": 600,
+    "pitch": "Zero-knowledge encrypted code and text snippets hosted privately."
+  },
+  {
+    "name": "Feedly",
+    "slug": "feedly",
+    "count": 5,
+    "appSlugs": [
+      "freshrss",
+      "miniflux",
+      "yarr",
+      "commafeed",
+      "tiny-tiny-rss"
+    ],
+    "estYearlySavingsUsd": 1152,
+    "pitch": "Fast, ad-free RSS and Atom feed aggregator under your full control."
+  },
+  {
+    "name": "Goodreads",
+    "slug": "goodreads",
+    "count": 8,
+    "appSlugs": [
+      "calibre-web",
+      "audiobookshelf",
+      "kavita",
+      "calibre-web-automated",
+      "booklogr",
+      "atsumeru",
+      "bindery",
+      "lazylibrarian"
+    ],
+    "estYearlySavingsUsd": 600,
+    "pitch": "Track your reading list, books, and reviews privately without Amazon tracking."
+  },
+  {
+    "name": "Audible",
+    "slug": "audible",
+    "count": 8,
+    "appSlugs": [
+      "calibre-web",
+      "audiobookshelf",
+      "kavita",
+      "komga",
+      "calibre-web-automated",
+      "booklogr",
+      "atsumeru",
+      "bindery"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Self-hosted audiobook and podcast server with native mobile apps."
+  },
+  {
+    "name": "Mint / YNAB",
+    "slug": "mint-ynab",
+    "count": 4,
+    "appSlugs": [
+      "actual",
+      "firefly-iii",
+      "sure",
+      "ghostfolio"
+    ],
+    "estYearlySavingsUsd": 1320,
+    "pitch": "Envelope budgeting, bank tracking, and net worth reports you own 100%."
+  },
+  {
+    "name": "Splitwise",
+    "slug": "splitwise",
+    "count": 1,
+    "appSlugs": [
+      "firefly-iii"
+    ],
+    "estYearlySavingsUsd": 720,
+    "pitch": "Split group expenses and trip bills with friends with zero daily limits."
+  },
+  {
+    "name": "Todoist",
+    "slug": "todoist",
+    "count": 6,
+    "appSlugs": [
+      "super-productivity",
+      "vikunja",
+      "donetick",
+      "tasks-md",
+      "hamsterbase-tasks",
+      "will-be-done"
+    ],
+    "estYearlySavingsUsd": 864,
+    "pitch": "Tasks, recurring reminders, and personal productivity synced privately."
+  },
+  {
+    "name": "Toggl",
+    "slug": "toggl",
+    "count": 5,
+    "appSlugs": [
+      "activitywatch",
+      "solidtime",
+      "kimai",
+      "wakapi",
+      "traggo"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Time tracking, billable hours, and client timesheets hosted on your VPS."
+  },
+  {
+    "name": "Clockify",
+    "slug": "clockify",
+    "count": 8,
+    "appSlugs": [
+      "activitywatch",
+      "solidtime",
+      "ever-gauzy",
+      "kimai",
+      "wakapi",
+      "beaver-habit-tracker",
+      "timetagger",
+      "traggo"
+    ],
+    "estYearlySavingsUsd": 1200,
+    "pitch": "Open-source team time tracker with invoicing and project reports."
+  },
+  {
+    "name": "Linktree",
+    "slug": "linktree",
+    "count": 8,
+    "appSlugs": [
+      "buku",
+      "shlink",
+      "linkstack",
+      "littlelink",
+      "faved",
+      "espial",
+      "betula",
+      "digibunch"
+    ],
+    "estYearlySavingsUsd": 1152,
+    "pitch": "Fast bio-link landing pages on your own domain with full branding."
+  },
+  {
+    "name": "Disqus",
+    "slug": "disqus",
+    "count": 8,
+    "appSlugs": [
+      "answer",
+      "remark42",
+      "isso",
+      "artalk",
+      "talkyard",
+      "buddypress",
+      "akkoma",
+      "asmbb"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Lightweight, privacy-respecting blog comments with zero ad trackers."
+  },
+  {
+    "name": "Discord",
+    "slug": "discord",
+    "count": 5,
+    "appSlugs": [
+      "zulip",
+      "apprise",
+      "element",
+      "fluxer",
+      "mumble"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Self-hosted voice, video, and community chat servers you fully control."
+  },
+  {
+    "name": "Reddit / Circle",
+    "slug": "reddit-circle",
+    "count": 9,
+    "appSlugs": [
+      "discourse",
+      "flarum",
+      "nodebb",
+      "lemmy",
+      "redlib",
+      "misago",
+      "talkyard",
+      "upvote-rss",
+      "piefed"
+    ],
+    "estYearlySavingsUsd": 2388,
+    "pitch": "Run your own community forum, Q&A, and member discussions."
+  },
+  {
+    "name": "Twitter / X",
+    "slug": "twitter-x",
+    "count": 8,
+    "appSlugs": [
+      "mastodon",
+      "automatisch",
+      "misskey",
+      "bloglite",
+      "akkoma",
+      "gotosocial",
+      "pleroma",
+      "yarn-social"
+    ],
+    "estYearlySavingsUsd": 1200,
+    "pitch": "Federated microblogging and social timelines owned by your community."
+  },
+  {
+    "name": "YouTube",
+    "slug": "youtube",
+    "count": 12,
+    "appSlugs": [
+      "metube",
+      "pinchflat",
+      "tubesync",
+      "youtarr",
+      "stretto",
+      "vod2pod-rss",
+      "channeltube",
+      "youtubedl-server",
+      "ydl-api-ng",
+      "youtube-dl-nas",
+      "clipbucket",
+      "elengrab"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Self-hosted video publishing and federated streaming without algorithm lock-in."
+  },
+  {
+    "name": "Twitch",
+    "slug": "twitch",
+    "count": 6,
+    "appSlugs": [
+      "peertube",
+      "owncast",
+      "restreamer",
+      "ganymede",
+      "vod2pod-rss",
+      "elengrab"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Live video streaming with built-in chat hosted on your own VPS."
+  },
+  {
+    "name": "Imgur",
+    "slug": "imgur",
+    "count": 6,
+    "appSlugs": [
+      "immich",
+      "lychee",
+      "zipline",
+      "chibisafe",
+      "immich-kiosk",
+      "chevereto"
+    ],
+    "estYearlySavingsUsd": 720,
+    "pitch": "Private image hosting, screenshot sharing, and galleries on your domain."
+  },
+  {
+    "name": "Wayback Machine",
+    "slug": "wayback-machine",
+    "count": 5,
+    "appSlugs": [
+      "archivebox",
+      "linkwarden",
+      "wallabag",
+      "wayback",
+      "readeck"
+    ],
+    "estYearlySavingsUsd": 1200,
+    "pitch": "Archive webpages, PDFs, and media locally before links disappear."
+  },
+  {
+    "name": "SendGrid",
+    "slug": "sendgrid",
+    "count": 5,
+    "appSlugs": [
+      "postal",
+      "stalwart-mail-server",
+      "mailcow",
+      "mailu",
+      "maddy-mail-server"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "Self-hosted transactional SMTP mail delivery and bounce tracking."
+  },
+  {
+    "name": "Google Workspace Mail",
+    "slug": "google-workspace-mail",
+    "count": 6,
+    "appSlugs": [
+      "stalwart-mail-server",
+      "mailcow",
+      "mailu",
+      "roundcube",
+      "sogo",
+      "snappymail"
+    ],
+    "estYearlySavingsUsd": 1728,
+    "pitch": "Complete self-hosted email server, webmail, calendar, and contacts."
+  },
+  {
+    "name": "Doodle",
+    "slug": "doodle",
+    "count": 8,
+    "appSlugs": [
+      "cal-diy",
+      "rallly",
+      "easy-appointments",
+      "hi-events",
+      "alf-io",
+      "librebooking",
+      "chobble-tickets",
+      "framadate"
+    ],
+    "estYearlySavingsUsd": 1008,
+    "pitch": "Poll groups for meeting dates and event availability without tracking."
+  },
+  {
+    "name": "Miro",
+    "slug": "miro",
+    "count": 8,
+    "appSlugs": [
+      "penpot",
+      "joplin",
+      "docs",
+      "blinko",
+      "draw-io",
+      "hedgedoc",
+      "flatnotes",
+      "dailytxt"
+    ],
+    "estYearlySavingsUsd": 1920,
+    "pitch": "Infinite collaborative whiteboards and architecture diagrams self-hosted."
+  },
+  {
+    "name": "Overleaf",
+    "slug": "overleaf",
+    "count": 8,
+    "appSlugs": [
+      "docuseal",
+      "overleaf",
+      "bentopdf",
+      "documenso",
+      "gotenberg",
+      "docspell",
+      "everydocs",
+      "bottle-rocket"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Collaborative LaTeX editor and PDF compiler hosted for research teams."
+  },
+  {
+    "name": "Paperless / DocuWare",
+    "slug": "paperless-docuware",
+    "count": 8,
+    "appSlugs": [
+      "paperless-ngx",
+      "bentopdf",
+      "documenso",
+      "docspell",
+      "papermerge",
+      "syncloud",
+      "bottle-rocket",
+      "mayan-edms"
+    ],
+    "estYearlySavingsUsd": 2400,
+    "pitch": "OCR scan, tag, and full-text search every receipt and PDF document."
+  },
+  {
+    "name": "Plex",
+    "slug": "plex",
+    "count": 12,
+    "appSlugs": [
+      "vane",
+      "mindustry",
+      "navidrome-music-server",
+      "audiobookshelf",
+      "seerr",
+      "aimeos",
+      "ombi",
+      "youtarr",
+      "hometube",
+      "reaparr",
+      "omeka",
+      "deleterr"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "100% free open-source media server with hardware transcoding and no Plex Pass."
+  },
+  {
+    "name": "Sonos / Roon",
+    "slug": "sonos-roon",
+    "count": 7,
+    "appSlugs": [
+      "navidrome-music-server",
+      "mopidy",
+      "canvas-lms",
+      "ampache",
+      "mpd",
+      "lms",
+      "chamilo-lms"
+    ],
+    "estYearlySavingsUsd": 1800,
+    "pitch": "High-resolution multi-room music server running on lightweight Linux hardware."
+  },
+  {
+    "name": "Strava",
+    "slug": "strava",
+    "count": 6,
+    "appSlugs": [
+      "dawarich",
+      "wger",
+      "dreeve",
+      "owntracks-recorder",
+      "fittrackee",
+      "endurain"
+    ],
+    "estYearlySavingsUsd": 960,
+    "pitch": "Private GPS workout tracking, cycling/running maps, and fitness stats."
+  },
+  {
+    "name": "Google Maps Timeline",
+    "slug": "google-maps-timeline",
+    "count": 8,
+    "appSlugs": [
+      "dawarich",
+      "graphhopper",
+      "adventurelog",
+      "airtrail",
+      "owntracks-recorder",
+      "geo2tz",
+      "bicimon",
+      "traccar"
+    ],
+    "estYearlySavingsUsd": 600,
+    "pitch": "Private location history, GPX maps, and travel stats stored locally."
+  },
+  {
+    "name": "HomeKit / SmartThings",
+    "slug": "homekit-smartthings",
+    "count": 8,
+    "appSlugs": [
+      "home-assistant",
+      "emqx",
+      "evcc",
+      "domoticz",
+      "openhab",
+      "flowforge",
+      "openhabittracker",
+      "fhem"
+    ],
+    "estYearlySavingsUsd": 1200,
+    "pitch": "Local-first smart home automation with zero cloud dependency."
+  },
+  {
+    "name": "Ring / Nest Cam",
+    "slug": "ring-nest-cam",
+    "count": 12,
+    "appSlugs": [
+      "hi-events",
+      "shaarli",
+      "linkace",
+      "slash",
+      "matchering",
+      "mail-archiver",
+      "ech0",
+      "middleware",
+      "librebooking",
+      "gocron",
+      "bloglite",
+      "davical"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Local NVR security camera recording with AI person/car detection."
+  },
+  {
+    "name": "Tailscale / Hamachi",
+    "slug": "tailscale-hamachi",
+    "count": 8,
+    "appSlugs": [
+      "pangolin",
+      "imgproxy",
+      "firezone",
+      "outline-server",
+      "imagor",
+      "g3proxy",
+      "gitproxy",
+      "compass"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Self-hosted WireGuard mesh VPN and private overlay networking."
+  },
+  {
+    "name": "Cloudflare Tunnel / ngrok",
+    "slug": "cloudflare-tunnel-ngrok",
+    "count": 8,
+    "appSlugs": [
+      "pangolin",
+      "myip",
+      "netalertx",
+      "speed-test-by-openspeedtest",
+      "canary-tokens",
+      "myspeed",
+      "beelzebub",
+      "plugnpin"
+    ],
+    "estYearlySavingsUsd": 1440,
+    "pitch": "Expose local services securely to the internet via your own VPS."
+  },
+  {
+    "name": "Kajabi / Teachable",
+    "slug": "kajabi-teachable",
+    "count": 8,
+    "appSlugs": [
+      "canvas-lms",
+      "chamilo-lms",
+      "gibbon",
+      "ilias",
+      "moodle",
+      "digiscreen",
+      "digitools",
+      "edx"
+    ],
+    "estYearlySavingsUsd": 3588,
+    "pitch": "Host online courses, quizzes, and student cohorts with zero platform fees."
+  },
+  {
+    "name": "Eventbrite",
+    "slug": "eventbrite",
+    "count": 6,
+    "appSlugs": [
+      "hi-events",
+      "pretix",
+      "indico",
+      "alf-io",
+      "chobble-tickets",
+      "mobilizon"
+    ],
+    "estYearlySavingsUsd": 2160,
+    "pitch": "Sell event tickets and manage check-ins on your own domain with zero ticket fees."
+  }
+]

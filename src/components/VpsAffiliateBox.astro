@@ -1,0 +1,152 @@
+---
+import { VPS_AFFILIATES } from '../config/site';
+import type { LocaleCode } from '../lib/i18n';
+
+interface Props {
+  contextName: string;
+  savingsText?: string;
+  recommendedRam?: string;
+  lang?: LocaleCode;
+}
+
+const { contextName, savingsText, recommendedRam, lang = 'en' } = Astro.props;
+const currentPath = encodeURIComponent(Astro.url.pathname || '/');
+
+const COPY: Record<
+  LocaleCode,
+  {
+    badge: string;
+    heading: string;
+    sub: (n: string) => string;
+    cta: string;
+    disclosure: string;
+    disclosureLink: string;
+  }
+> = {
+  en: {
+    badge: 'Recommended VPS · Docker Ready',
+    heading: 'Deploy This Self-Hosted Stack in 5 Minutes (Recommended VPS)',
+    sub: (n) =>
+      `Skip per-seat SaaS lock-in. Run ${n} privately on a fast NVMe VPS or instant Docker host.`,
+    cta: 'Deploy →',
+    disclosure: 'Affiliate disclosure: SelfHostAlt may earn a commission at no extra cost to you if you deploy via these links.',
+    disclosureLink: 'Learn more',
+  },
+  de: {
+    badge: 'Empfohlener VPS · Docker-bereit',
+    heading: 'Diesen Self-Hosted Stack in 5 Minuten deployen (Empfohlene VPS)',
+    sub: (n) =>
+      `Spare laufende SaaS-Gebühren. Betreibe ${n} privat & DSGVO-konform auf einem schnellen NVMe-VPS.`,
+    cta: 'VPS starten →',
+    disclosure: 'Affiliate-Hinweis: Bei Buchung über diese Partner-Links erhalten wir ggf. eine Provision ohne Mehrkosten.',
+    disclosureLink: 'Mehr erfahren',
+  },
+  ja: {
+    badge: '推奨VPS・Docker対応',
+    heading: 'このセルフホスト構成を5分でデプロイ（推奨VPS）',
+    sub: (n) =>
+      `SaaSの月額従量課金を削減。高速NVMe VPSやDockerホスティングで ${n} をプライベート運用できます。`,
+    cta: '詳細を見る →',
+    disclosure: 'アフィリエイト開示：リンク経由の契約で当サイトに紹介料が入る場合があります（追加費用なし）。',
+    disclosureLink: '詳細',
+  },
+  fr: {
+    badge: 'VPS Recommandés · Prêt pour Docker',
+    heading: 'Déployez cette stack auto-hébergée en 5 minutes (VPS recommandés)',
+    sub: (n) =>
+      `Évitez les abonnements SaaS par utilisateur. Hébergez ${n} en privé sur un VPS NVMe rapide.`,
+    cta: 'Déployer →',
+    disclosure: 'Affiliation : SelfHostAlt peut percevoir une commission sans surcoût via ces liens partenaires.',
+    disclosureLink: 'En savoir plus',
+  },
+  es: {
+    badge: 'VPS Recomendados · Listo para Docker',
+    heading: 'Despliega este stack autoalojado en 5 minutos (VPS recomendados)',
+    sub: (n) =>
+      `Evita suscripciones SaaS por usuario. Ejecuta ${n} en privado en un VPS NVMe o Docker instantáneo.`,
+    cta: 'Desplegar →',
+    disclosure: 'Divulgación de afiliados: Podemos recibir una comisión sin costo adicional si contratas desde estos enlaces.',
+    disclosureLink: 'Más info',
+  },
+  zh: {
+    badge: '推荐云服务器 · Docker 就绪',
+    heading: '5 分钟部署这套私有化开源栈（推荐 VPS）',
+    sub: (n) => `告别昂贵的按人头 SaaS 订阅，在高性能 NVMe VPS 或一键 Docker 平台上私有部署 ${n}。`,
+    cta: '前往部署 →',
+    disclosure: '联盟披露：通过下方链接部署不会增加您的费用，但我们可能会获得少量合作佣金以维持目录免费。',
+    disclosureLink: '查看说明',
+  },
+};
+const c = COPY[lang] || COPY.en;
+---
+
+<section
+  data-mf-vps-strip
+  class="rounded-2xl border border-slate-800 bg-slate-950 p-5 sm:p-6 text-slate-100 shadow-sm"
+>
+  <div class="flex flex-wrap items-start justify-between gap-2.5">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          {c.badge}
+        </span>
+        {recommendedRam && (
+          <span class="inline-flex items-center rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-300">
+            Target: {recommendedRam}
+          </span>
+        )}
+      </div>
+      <h2 class="mt-2 text-base sm:text-lg font-bold tracking-tight text-white">
+        {c.heading}
+      </h2>
+      <p class="mt-1 text-xs sm:text-sm text-slate-400 leading-relaxed">
+        {savingsText || c.sub(contextName)}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {VPS_AFFILIATES.map((vps) => (
+      <a
+        href={`/api/go?p=${vps.slug}&from=${currentPath}`}
+        data-mf-affiliate={vps.slug}
+        target="_blank"
+        rel="sponsored nofollow noopener"
+        class={`group flex flex-col justify-between rounded-xl border p-4 transition-all ${
+          vps.is_primary
+            ? 'border-emerald-500/50 bg-slate-900/95 hover:border-emerald-400'
+            : 'border-slate-800 bg-slate-900/75 hover:border-emerald-500/50 hover:bg-slate-900'
+        }`}
+      >
+        <div class="min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-sm text-white group-hover:text-emerald-300 transition-colors truncate">
+              {vps.name}
+            </span>
+            <span class="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+              {vps.price}
+            </span>
+          </div>
+          <p class="mt-1.5 text-[11px] font-medium text-emerald-400 leading-snug">
+            {vps.badge}
+          </p>
+          <p class="mt-2 font-mono text-[11px] text-slate-400">
+            {vps.specs}
+          </p>
+        </div>
+        <span class="mt-3.5 inline-flex items-center justify-between border-t border-slate-800 pt-2.5 font-mono text-xs font-semibold text-slate-200 group-hover:text-emerald-300">
+          <span>{c.cta}</span>
+          <span class="text-[10px] text-slate-500">↗</span>
+        </span>
+      </a>
+    ))}
+  </div>
+
+  <p class="mt-3.5 text-[11px] text-slate-400 leading-relaxed">
+    {c.disclosure}{' '}
+    <a href="/disclosure" class="text-slate-300 underline underline-offset-2 hover:text-white">
+      {c.disclosureLink}
+    </a>.
+  </p>
+</section>

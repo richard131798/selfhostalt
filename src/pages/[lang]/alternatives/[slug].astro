@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AppCard from '../../../components/AppCard.astro';
+import VpsAffiliateBox from '../../../components/VpsAffiliateBox.astro';
+import { alternatives, appBySlug, formatStars, getTopPicks, getComparePairs, getRelatedAlternatives, getHostingProfile, type AlternativeItem, type AppItem } from '../../../lib/catalog';
+import { LOCALES, NON_EN_LOCALES, getLocalizedPitch, type LocaleCode } from '../../../lib/i18n';
+import dockerComposeRaw from '../../../data/docker_compose.json';
+import practitionerNotesRaw from '../../../data/practitioner_notes.json';
+import { SITE, VPS_AFFILIATES } from '../../../config/site';
+
+const dockerComposeMap = dockerComposeRaw as Record<string, { file: string; content: string; sourceUrl: string }>;
+const altFieldNotesMap = (practitionerNotesRaw as any).alternatives as Record<string, Record<string, { headline: string; verdict: string; bullets: string[] }>>;
+
+const allComparePairs = getComparePairs(120);
+
+export function getStaticPaths() {
+  const paths: { params: { lang: LocaleCode; slug: string }; props: { lang: LocaleCode; alt: AlternativeItem } }[] = [];
+  for (const lang of NON_EN_LOCALES) {
+    for (const alt of alternatives) {
+      paths.push({
+        params: { lang, slug: `${alt.slug}-open-source-alternatives` },
+        props: { lang, alt },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  lang: LocaleCode;
+  alt: AlternativeItem;
+}
+
+const { lang, alt } = Astro.props;
+const L = LOCALES[lang];
+const altApps = alt.appSlugs
+  .map((s) => appBySlug.get(s))
+  .filter((a): a is AppItem => Boolean(a));
+const picks = getTopPicks(altApps);
+const localizedPitch = getLocalizedPitch(alt.slug, alt.pitch, lang);
+const altCompares = allComparePairs.filter((p) => p.sharedSaaS.includes(alt.name)).slice(0, 3);
+const relatedAlts = getRelatedAlternatives(alt, 8);
+
+const dockerCount = altApps.filter((a) => a.hasDocker).length;
+const topNames = altApps.slice(0, 4).map((a) => a.name).join(', ');
+const fieldNote = altFieldNotesMap[alt.slug]?.[lang] || altFieldNotesMap[alt.slug]?.en || null;
+const featuredDockerApp = altApps.find((a) => Boolean(dockerComposeMap[a.slug])) || picks.bestDocker || picks.mostPopular || altApps[0];
+const featuredHosting = featuredDockerApp ? getHostingProfile(featuredDockerApp) : { minRam: '2 GB RAM', minCpu: '1–2 vCPU', estVpsCost: '$5/mo' };
+const composeReadyApps = altApps.filter((a) => Boolean(dockerComposeMap[a.slug])).slice(0, 3);
+const currentPathEnc = encodeURIComponent(`/${lang}/alternatives/${alt.slug}-open-source-alternatives`);
+const saasPerSeatYr = Math.max(48, Math.round(alt.estYearlySavingsUsd / 10));
+const tcoRows = [
+  { seats: '5', saasYr: saasPerSeatYr * 5, vpsYr: 60, vpsTier: '$5/mo (2 GB)' },
+  { seats: '10', saasYr: saasPerSeatYr * 10, vpsYr: 60, vpsTier: '$5/mo (4 GB)' },
+  { seats: '25', saasYr: saasPerSeatYr * 25, vpsYr: 144, vpsTier: '$12/mo (8 GB)' },
+];
+const TCO_LABELS: Record<LocaleCode, { title: (n: string) => string; colUsers: string; colSaas: string; colVps: string; colNet: string; vpsTitle: string; deployCta: string }> = {
+  en: { title: (n) => `${n} vs. Self-Hosted VPS Cost (2026)`, colUsers: 'Users', colSaas: 'SaaS / yr', colVps: 'VPS / yr', colNet: 'Saved / yr', vpsTitle: 'Deploy on a $5/mo VPS', deployCta: 'Deploy ↗' },
+  de: { title: (n) => `${n} vs. Self-Hosting Kostenvergleich (2026)`, colUsers: 'Nutzer', colSaas: 'SaaS / Jahr', colVps: 'VPS / Jahr', colNet: 'Ersparnis', vpsTitle: 'In 5 Min. auf 5-€-VPS starten', deployCta: 'Starten ↗' },
+  fr: { title: (n) => `Coût ${n} vs. VPS Auto-Hébergé (2026)`, colUsers: 'Équipe', colSaas: 'SaaS / an', colVps: 'VPS / an', colNet: 'Économie', vpsTitle: 'Déployer sur un VPS 5 €/mois', deployCta: 'Déployer ↗' },
+  es: { title: (n) => `Costo ${n} vs. VPS Autoalojado (2026)`, colUsers: 'Usuarios', colSaas: 'SaaS / año', colVps: 'VPS / año', colNet: 'Ahorro / año', vpsTitle: 'Desplegar en VPS de $5/mes', deployCta: 'Desplegar ↗' },
+  ja: { title: (n) => `${n} と自社VPSの年間コスト比較 (2026)`, colUsers: '人数', colSaas: 'SaaS/年', colVps: 'VPS/年', colNet: '年間削減', vpsTitle: '月額$5 VPSで5分構築', deployCta: 'VPSを見る ↗' },
+  zh: { title: (n) => `${n} 与自托管 VPS 年度成本对比 (2026)`, colUsers: '团队人数', colSaas: 'SaaS 年费', colVps: 'VPS 年费', colNet: '年省成本', vpsTitle: '$5/月 VPS 5 分钟私有部署', deployCta: '立即部署 ↗' },
+};
+const tcoL = TCO_LABELS[lang] || TCO_LABELS.en;
+const dockerFaqByLang: Record<LocaleCode, { q: string; a: string }> = {
+  en: {
+    q: `Can I self-host ${alt.name} alternatives with Docker Compose?`,
+    a: `${dockerCount} of the ${altApps.length} listed alternatives ship with official Docker support and run on a 2–4 GB RAM VPS ($5/mo).`,
+  },
+  de: {
+    q: `Lassen sich Alternativen zu ${alt.name} per Docker Compose hosten?`,
+    a: `${dockerCount} von ${altApps.length} gelisteten Open-Source-Alternativen bieten offizielle Docker-Images und laufen bereits auf einem 5-€-VPS (2–4 GB RAM) DSGVO-konform in der EU.`,
+  },
+  fr: {
+    q: `Peut-on déployer une alternative à ${alt.name} avec Docker Compose ?`,
+    a: `${dockerCount} des ${altApps.length} alternatives listées disposent d'images Docker officielles et tournent sur un VPS 2–4 Go de RAM à partir de 5 €/mois.`,
+  },
+  es: {
+    q: `¿Puedo desplegar alternativas a ${alt.name} con Docker Compose?`,
+    a: `${dockerCount} de las ${altApps.length} alternativas listadas incluyen soporte oficial de Docker y funcionan en un VPS de 2–4 GB de RAM desde $5/mes.`,
+  },
+  ja: {
+    q: `${alt.name} の代替ツールは Docker Compose で構築できますか？`,
+    a: `掲載中の ${altApps.length} ツール中 ${dockerCount} 製品が公式 Docker に対応しており、月額約5ドルの VPS（2〜4GB RAM）で数分で立ち上げられます。`,
+  },
+  zh: {
+    q: `${alt.name} 的开源平替支持 Docker Compose 一键部署吗？`,
+    a: `当前收录的 ${altApps.length} 款平替中有 ${dockerCount} 款提供官方 Docker 镜像，在 2–4 GB 内存的 $5/月 VPS 上即可 5 分钟完成私有化部署。`,
+  },
+};
+const faqs = [
+  { q: L.faq1Q(alt.name), a: L.faq1A(alt.name, topNames) },
+  { q: L.faq2Q(alt.name), a: L.faq2A(alt.name, alt.estYearlySavingsUsd) },
+  dockerFaqByLang[lang],
+];
+const rawI18nTitle = L.title(alt.name, altApps.length);
+const i18nSeoTitle = rawI18nTitle.includes('2026')
+  ? rawI18nTitle.slice(0, 60)
+  : `${rawI18nTitle} (2026)`.slice(0, 60);
+const rawI18nDesc = L.faq1A(alt.name, topNames);
+const i18nSeoDesc = rawI18nDesc.length > 155 ? rawI18nDesc.slice(0, 152).replace(/\s+\S*$/, '') + '…' : rawI18nDesc;
+
+const slugPath = `${alt.slug}-open-source-alternatives`;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: L.h1(alt.name),
+    numberOfItems: altApps.length,
+    itemListElement: altApps.map((a, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: a.name,
+      url: `${SITE.url}/app/${a.slug}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={i18nSeoTitle} description={i18nSeoDesc} lang={lang} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <!-- Breadcrumbs + Language Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="text-xs text-slate-500 flex items-center gap-1.5">
+        <a href={L.prefix || '/'} class="hover:text-slate-900">{L.home}</a>
+        <span>/</span>
+        <a href={`${L.prefix}/alternatives`} class="hover:text-slate-900">{L.allAlts}</a>
+        <span>/</span>
+        <span class="text-slate-900 font-medium">{alt.name}</span>
+      </nav>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <a href={`/alternatives/${slugPath}`} class="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-600 hover:border-slate-400">EN</a>
+        {NON_EN_LOCALES.map((code) => (
+          <a
+            href={`/${code}/alternatives/${slugPath}`}
+            class={`rounded border px-2 py-0.5 ${code === lang ? 'border-slate-900 bg-slate-900 text-white font-semibold' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400'}`}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Hero Summary -->
+    <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800">
+        {L.savings(alt.estYearlySavingsUsd)}
+      </span>
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        {L.h1(alt.name)}
+      </h1>
+      <p class="mt-3 max-w-3xl text-base text-slate-600 leading-relaxed">
+        {localizedPitch}
+      </p>
+
+      <!-- Above-the-Fold Quick Action Bar -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3 text-xs">
+        <span class="font-mono font-semibold text-emerald-800">
+          🐳 {dockerCount}/{altApps.length} Docker · {L.savings(alt.estYearlySavingsUsd)}
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          {picks.mostPopular && (
+            <a
+              href={`/app/${picks.mostPopular.slug}`}
+              class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800 transition-colors"
+            >
+              {picks.mostPopular.name} →
+            </a>
+          )}
+          <a
+            href="#vps-hosting-i18n"
+            class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 transition-colors"
+          >
+            $5/mo VPS ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Decision Picks (Plan C Localized) -->
+      {picks.mostPopular && (
+        <div class="mt-6 grid gap-3 sm:grid-cols-3">
+          <a href={`/app/${picks.mostPopular.slug}`} class="rounded-xl border border-amber-200/80 bg-amber-50/50 p-4 hover:border-amber-300 transition-colors">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">🏆 {L.pickPopular}</p>
+            <p class="mt-1 text-base font-bold text-slate-900">{picks.mostPopular.name}</p>
+            <p class="mt-0.5 font-mono text-xs text-slate-600">
+              {picks.mostPopular.stars ? `★ ${formatStars(picks.mostPopular.stars)}` : picks.mostPopular.license} · {picks.mostPopular.stack}
+            </p>
+          </a>
+          {picks.bestDocker && (
+            <a href={`/app/${picks.bestDocker.slug}`} class="rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 hover:border-sky-300 transition-colors">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-800">🐳 {L.pickDocker}</p>
+              <p class="mt-1 text-base font-bold text-slate-900">{picks.bestDocker.name}</p>
+              <p class="mt-0.5 font-mono text-xs text-slate-600">
+                {picks.bestDocker.stars ? `★ ${formatStars(picks.bestDocker.stars)}` : 'Docker'} · {picks.bestDocker.license}
+              </p>
+            </a>
+          )}
+          {picks.mostActive && (
+            <a href={`/app/${picks.mostActive.slug}`} class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-4 hover:border-emerald-300 transition-colors">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">⚡ {L.pickActive}</p>
+              <p class="mt-1 text-base font-bold text-slate-900">{picks.mostActive.name}</p>
+              <p class="mt-0.5 font-mono text-xs text-slate-600">
+                {picks.mostActive.lastPush ? picks.mostActive.lastPush : picks.mostActive.license}
+              </p>
+            </a>
+          )}
+        </div>
+      )}
+
+      <!-- Side-by-Side Table -->
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 pr-4">{L.colTool}</th>
+              <th class="py-2.5 pr-4">{L.colStars}</th>
+              <th class="py-2.5 pr-4">{L.colUpdated}</th>
+              <th class="py-2.5 pr-4">{L.colLicense}</th>
+              <th class="py-2.5 pr-4">{L.colStack}</th>
+              <th class="py-2.5 pr-4">{L.colDocker}</th>
+              <th class="py-2.5 text-right">{L.colLink}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {altApps.map((a) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 pr-4 font-semibold text-slate-900">
+                  <a href={`/app/${a.slug}`} class="hover:text-emerald-700">{a.name}</a>
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs font-semibold text-amber-800">
+                  {a.stars ? `★ ${formatStars(a.stars)}` : '—'}
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-500">
+                  {a.lastPush ? a.lastPush.slice(0, 7) : '—'}
+                </td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-600">{a.license}</td>
+                <td class="py-3 pr-4 font-mono text-xs text-slate-600">{a.stack}</td>
+                <td class="py-3 pr-4 text-xs">
+                  {a.hasDocker ? <span class="text-emerald-700 font-semibold">Yes</span> : <span class="text-slate-400">Manual</span>}
+                </td>
+                <td class="py-3 text-right text-xs font-semibold">
+                  <a href={`/app/${a.slug}`} class="text-emerald-700 hover:underline">{L.inspect}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {fieldNote && (
+        <div class="mt-6 rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-5">
+          <h2 class="text-base font-bold text-slate-900">{fieldNote.headline}</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-700">{fieldNote.verdict}</p>
+          <ul class="mt-3 space-y-1.5 text-sm text-slate-700">
+            {fieldNote.bullets.map((b) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 text-emerald-700 font-bold">•</span>
+                <span class="leading-relaxed">{b}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+
+    <!-- L3 Localized TCO Table + Contextual $5/mo VPS Deploy -->
+    <section class="mt-8 grid gap-6 lg:grid-cols-12 items-start">
+      <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6">
+        <span class="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+          2026 TCO · {dockerCount}/{altApps.length} Docker
+        </span>
+        <h2 class="mt-2 text-lg font-bold text-slate-900">{tcoL.title(alt.name)}</h2>
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th class="px-3 py-2 font-semibold">{tcoL.colUsers}</th>
+                <th class="px-3 py-2 font-semibold">{tcoL.colSaas}</th>
+                <th class="px-3 py-2 font-semibold">{tcoL.colVps}</th>
+                <th class="px-3 py-2 font-semibold text-right">{tcoL.colNet}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              {tcoRows.map((row) => (
+                <tr>
+                  <td class="px-3 py-2.5 font-semibold text-slate-900">{row.seats}</td>
+                  <td class="px-3 py-2.5 font-mono text-rose-700">~${row.saasYr.toLocaleString()}</td>
+                  <td class="px-3 py-2.5 font-mono text-slate-700">{row.vpsTier}</td>
+                  <td class="px-3 py-2.5 font-mono font-bold text-emerald-700 text-right">${Math.max(0, row.saasYr - row.vpsYr).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {composeReadyApps.length > 0 && (
+          <div class="mt-4 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="font-mono font-semibold text-slate-500">Docker Compose:</span>
+            {composeReadyApps.map((ca) => (
+              <a
+                href={`/app/${ca.slug}#docker-compose`}
+                class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono font-semibold text-slate-800 hover:border-emerald-400 hover:text-emerald-700"
+              >
+                {ca.name} YAML →
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside class="lg:col-span-5 rounded-2xl border border-emerald-300/80 bg-gradient-to-br from-emerald-50/80 via-white to-slate-50 p-6">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+            🐳 Docker / Coolify
+          </span>
+          <span class="font-mono text-[11px] text-slate-600">{featuredHosting.minRam}</span>
+        </div>
+        <h2 class="mt-2 text-lg font-bold text-slate-900">{tcoL.vpsTitle}</h2>
+        <div class="mt-3.5 space-y-2">
+          {VPS_AFFILIATES.map((vps, idx) => (
+            <a
+              href={`/api/go?p=${vps.slug}&from=${currentPathEnc}:tco`}
+              data-mf-affiliate={vps.slug}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-all ${
+                idx === 0
+                  ? 'border-emerald-400 bg-white shadow-2xs hover:border-emerald-600'
+                  : 'border-slate-200 bg-white/90 hover:border-emerald-400'
+              }`}
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-900 truncate">{vps.name}</span>
+                  <span class="font-mono text-[11px] font-bold text-emerald-700 shrink-0">{vps.price}</span>
+                </div>
+                <p class="mt-0.5 font-mono text-[10px] text-slate-500 truncate">{vps.badge}</p>
+              </div>
+              <span class={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap ${
+                idx === 0 ? 'bg-slate-900 text-emerald-300' : 'bg-slate-100 text-slate-800'
+              }`}>
+                {tcoL.deployCta}
+              </span>
+            </a>
+          ))}
+        </div>
+        <p class="mt-3 text-[10px] text-slate-500">
+          <a href="/disclosure" class="underline hover:text-slate-800">Affiliate disclosure</a>
+        </p>
+      </aside>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-slate-900">{L.breakdown(altApps.length)}</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {altApps.map((app) => <AppCard app={app} lang={lang} />)}
+      </div>
+    </section>
+
+    <div id="vps-hosting-i18n" class="mt-12">
+      <VpsAffiliateBox contextName={`${alt.name}`} recommendedRam={`${featuredHosting.minRam} · ${featuredHosting.minCpu}`} lang={lang} />
+    </div>
+
+    <section class="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <h2 class="text-lg font-bold text-slate-900">{L.faqHeading}</h2>
+      <div class="mt-4 space-y-5">
+        {faqs.map((f) => (
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">{f.q}</h3>
+            <p class="mt-1 text-sm text-slate-600 leading-relaxed">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {altCompares.length > 0 && (
+      <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Head-to-Head Comparisons</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {altCompares.map((p) => (
+            <a href={`/compare/${p.slug}`} class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-900 hover:bg-white transition-colors">
+              {p.a.name} vs {p.b.name} →
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedAlts.length > 0 && (
+      <section class="mt-10">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">{L.popAltsTitle}</h2>
+          <a href={`${L.prefix}/alternatives`} class="text-xs font-semibold text-emerald-700 hover:underline">
+            {L.viewAll(alternatives.length)}
+          </a>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {relatedAlts.map((rel) => (
+            <a
+              href={`/${lang}/alternatives/${rel.slug}-open-source-alternatives`}
+              class="rounded-xl border border-slate-200 bg-white p-4 hover:border-emerald-400 hover:shadow-xs transition-all"
+            >
+              <p class="text-sm font-bold text-slate-900">{rel.name}</p>
+              <p class="mt-1 text-xs text-slate-500">
+                {rel.appSlugs.length} {L.appsUnit} · {L.saveShort(rel.estYearlySavingsUsd)}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

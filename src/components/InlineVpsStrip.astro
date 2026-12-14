@@ -1,0 +1,142 @@
+---
+import { VPS_AFFILIATES } from '../config/site';
+
+interface Props {
+  contextName: string;
+  recommendedSpec?: string;
+  fromTag: string;
+}
+
+const { contextName, recommendedSpec, fromTag } = Astro.props;
+const fromEnc = encodeURIComponent(fromTag);
+
+const CARD_META: Record<
+  string,
+  {
+    headlinePrice: string;
+    tag: string;
+    ctaLabel: string;
+  }
+> = {
+  hostinger: {
+    headlinePrice: 'From $4.99/mo',
+    tag: '1-Click Docker',
+    ctaLabel: 'Deploy on Hostinger ↗',
+  },
+  digitalocean: {
+    headlinePrice: '$200 Free Credit',
+    tag: '1-Click Droplets',
+    ctaLabel: 'Claim $200 Credit ↗',
+  },
+  elestio: {
+    headlinePrice: 'From $16/mo',
+    tag: 'Zero-DevOps',
+    ctaLabel: '1-Click Managed Deploy ↗',
+  },
+  vultr: {
+    headlinePrice: '$6/mo NVMe',
+    tag: '32 Global Regions',
+    ctaLabel: 'Launch on Vultr ↗',
+  },
+};
+
+const topPicks = ['hostinger', 'digitalocean', 'elestio']
+  .map((slug) => VPS_AFFILIATES.find((v) => v.slug === slug && v.enabled))
+  .filter((v): v is (typeof VPS_AFFILIATES)[number] => Boolean(v));
+---
+
+<section
+  data-mf-vps-inline
+  class="mt-6 rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/50 via-white to-slate-50/70 p-5 sm:p-6 shadow-2xs"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Quick Self-Host Deploy
+        </span>
+        {recommendedSpec && (
+          <span class="font-mono text-[11px] text-slate-600">
+            Rec: {recommendedSpec}
+          </span>
+        )}
+      </div>
+      <h2 class="mt-2 text-base sm:text-lg font-bold tracking-tight text-slate-900">
+        Deploy Your Self-Hosted Stack (Best Value VPS Picks)
+      </h2>
+      <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">
+        Run {contextName} privately on your own NVMe server with Docker Compose and zero per-seat SaaS lock-in.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    {topPicks.map((vps, idx) => {
+      const meta = CARD_META[vps.slug] || {
+        headlinePrice: vps.price,
+        tag: vps.badge,
+        ctaLabel: `Deploy on ${vps.name} ↗`,
+      };
+      return (
+        <a
+          href={`/api/go?p=${vps.slug}&from=${fromEnc}`}
+          data-mf-affiliate={vps.slug}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class={`group flex flex-col justify-between rounded-xl border p-4 transition-all ${
+            idx === 0
+              ? 'border-emerald-400 bg-white shadow-xs hover:border-emerald-600'
+              : 'border-slate-200 bg-white hover:border-emerald-400 hover:shadow-xs'
+          }`}
+        >
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-900 group-hover:text-emerald-800 transition-colors truncate">
+                {vps.name}
+              </span>
+              <span class="shrink-0 rounded-md bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-800">
+                {meta.tag}
+              </span>
+            </div>
+            <p class="mt-1.5 font-mono text-xs font-bold text-emerald-700">
+              {meta.headlinePrice}
+            </p>
+            <p class="mt-1 font-mono text-[11px] text-slate-500">
+              {vps.specs}
+            </p>
+          </div>
+          <span
+            class={`mt-3.5 inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              idx === 0
+                ? 'bg-slate-900 text-emerald-300 group-hover:bg-slate-800'
+                : 'border border-slate-200 bg-slate-50 text-slate-800 group-hover:border-emerald-300 group-hover:bg-emerald-50 group-hover:text-emerald-900'
+            }`}
+          >
+            {meta.ctaLabel}
+          </span>
+        </a>
+      );
+    })}
+  </div>
+
+  <p class="mt-3 text-xs text-slate-600">
+    On a tight homelab budget?{' '}
+    <a
+      href={`/api/go?p=racknerd&from=${fromEnc}`}
+      data-mf-affiliate="racknerd"
+      target="_blank"
+      rel="sponsored nofollow noopener"
+      class="font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+    >
+      See RackNerd ($10.96/yr VPS) ↗
+    </a>
+  </p>
+
+  <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+    Affiliate disclosure: deploying via these links may earn a small commission at no extra cost to you.{' '}
+    <a href="/disclosure" class="underline underline-offset-2 hover:text-slate-800">
+      Learn more
+    </a>
+  </p>
+</section>

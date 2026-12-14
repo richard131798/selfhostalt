@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { alternatives } from '../../../lib/catalog';
+import { LOCALES, NON_EN_LOCALES, type LocaleCode } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return NON_EN_LOCALES.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: LocaleCode };
+const t = LOCALES[lang];
+---
+
+<BaseLayout title={`${t.popAltsTitle} (${alternatives.length})`} description={t.popAltsSub} lang={lang}>
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">{t.popAltsTitle}</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600">{t.popAltsSub}</p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {alternatives.map((alt) => (
+        <a
+          href={`${t.prefix}/alternatives/${alt.slug}-open-source-alternatives`}
+          class="group rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-emerald-300 hover:shadow-xs"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-semibold text-slate-900 group-hover:text-emerald-700">{alt.name}</h2>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs text-slate-700">
+              {alt.count} {t.appsUnit}
+            </span>
+          </div>
+          <p class="mt-2 text-xs font-semibold text-emerald-700">{t.saveShort(alt.estYearlySavingsUsd)}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

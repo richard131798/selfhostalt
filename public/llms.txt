@@ -1,0 +1,40 @@
+# SelfHostAlt.com
+
+> Curated directory of 1,268+ vetted open-source, self-hosted alternatives to 93+ popular commercial SaaS tools across 84 categories, available in 6 languages (English, Deutsch, 日本語, Français, Español, 中文).
+
+## Core Sections
+- [Homepage (EN)](https://selfhostalt.com/)
+- [All 93 Commercial SaaS Alternatives](https://selfhostalt.com/alternatives)
+- [All 84 Software Categories](https://selfhostalt.com/categories)
+- [Submit or Feature a Tool](https://selfhostalt.com/submit)
+- [About & Data Attribution](https://selfhostalt.com/about)
+- [Privacy Policy](https://selfhostalt.com/privacy)
+- [Affiliate & Sponsorship Disclosure](https://selfhostalt.com/disclosure)
+
+## Multilingual Editions
+- [Deutsch (DE)](https://selfhostalt.com/de)
+- [日本語 (JA)](https://selfhostalt.com/ja)
+- [Français (FR)](https://selfhostalt.com/fr)
+- [Español (ES)](https://selfhostalt.com/es)
+- [中文 (ZH)](https://selfhostalt.com/zh)
+
+## Top Commercial SaaS Alternative Guides
+- [Open-Source Alternatives to Notion](https://selfhostalt.com/alternatives/notion-open-source-alternatives)
+- [Open-Source Alternatives to Slack](https://selfhostalt.com/alternatives/slack-open-source-alternatives)
+- [Open-Source Alternatives to Google Analytics](https://selfhostalt.com/alternatives/google-analytics-open-source-alternatives)
+- [Open-Source Alternatives to ChatGPT](https://selfhostalt.com/alternatives/chatgpt-open-source-alternatives)
+- [Open-Source Alternatives to Zapier](https://selfhostalt.com/alternatives/zapier-open-source-alternatives)
+- [Open-Source Alternatives to Jira](https://selfhostalt.com/alternatives/jira-open-source-alternatives)
+- [Open-Source Alternatives to Salesforce](https://selfhostalt.com/alternatives/salesforce-open-source-alternatives)
+- [Open-Source Alternatives to Dropbox](https://selfhostalt.com/alternatives/dropbox-open-source-alternatives)
+- [Open-Source Alternatives to Airtable](https://selfhostalt.com/alternatives/airtable-open-source-alternatives)
+- [Open-Source Alternatives to DocuSign](https://selfhostalt.com/alternatives/docusign-open-source-alternatives)
+
+## Machine-Readable Index
+- [Sitemap Index](https://selfhostalt.com/sitemap-index.xml)
+- [Robots Policy](https://selfhostalt.com/robots.txt)
+
+## Agentic & MCP Discovery
+- [AI Catalog (ARD 1.0)](https://selfhostalt.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only open-source alternatives MCP tools
+- [MCP Server Card](https://selfhostalt.com/mcp/server-card): Tool schemas (`search_opensource_alternatives`, `search_selfhosted_apps`, `get_site_overview`)
+- [Read-Only MCP Endpoint](https://selfhostalt.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint

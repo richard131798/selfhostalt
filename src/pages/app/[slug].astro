@@ -1,0 +1,482 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppCard from '../../components/AppCard.astro';
+import InlineVpsStrip from '../../components/InlineVpsStrip.astro';
+import VpsAffiliateBox from '../../components/VpsAffiliateBox.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import {
+  apps,
+  alternatives,
+  getRelatedApps,
+  formatStars,
+  getActivityStatus,
+  getHostingProfile,
+  getLicenseSummary,
+  getAppFaqs,
+  getAppLogoUrl,
+  getComparePairs,
+  type AppItem,
+} from '../../lib/catalog';
+import dockerComposeRaw from '../../data/docker_compose.json';
+import practitionerNotesRaw from '../../data/practitioner_notes.json';
+import { SITE } from '../../config/site';
+
+const dockerComposeMap = dockerComposeRaw as Record<string, { file: string; content: string; sourceUrl: string }>;
+const appFieldNotesMap = (practitionerNotesRaw as any).apps as Record<string, { headline: string; verdict: string; bullets: string[] }>;
+const allComparePairs = getComparePairs(120);
+
+export function getStaticPaths() {
+  return apps.map((app) => ({
+    params: { slug: app.slug },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: AppItem;
+}
+
+const { app } = Astro.props;
+const related = getRelatedApps(app, 6);
+const matchingAltPages = alternatives.filter((alt) => alt.appSlugs.includes(app.slug));
+const matchingCompares = allComparePairs.filter((p) => p.a.slug === app.slug || p.b.slug === app.slug).slice(0, 4);
+const starText = formatStars(app.stars);
+const activity = getActivityStatus(app.lastPush, app.archived);
+const hosting = getHostingProfile(app);
+const licenseInfo = getLicenseSummary(app.license);
+const appFaqs = getAppFaqs(app);
+const logoUrl = getAppLogoUrl(app);
+const compose = dockerComposeMap[app.slug] || null;
+const fieldNote = appFieldNotesMap[app.slug] || null;
+const cleanDesc = String(app.description || '').replace(/\s*,?\s*Source Code\.?$/i, '').replace(/\.\s*\.$/, '.').trim();
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: app.name,
+    description: cleanDesc || app.description,
+    applicationCategory: app.category,
+    operatingSystem: app.hasDocker ? 'Linux, Docker' : 'Linux, Self-Hosted',
+    url: app.homepage,
+    ...(app.lastPush ? { dateModified: app.lastPush } : {}),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: appFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: app.category, item: `${SITE.url}/category/${app.categorySlug}` },
+      { '@type': 'ListItem', position: 3, name: app.name, item: `${SITE.url}/app/${app.slug}` },
+    ],
+  },
+];
+const CUSTOM_APP_TITLES: Record<string, { title: string; desc: string }> = {
+  'code-server': {
+    title: 'code-server (VS Code Browser): Docker & VPS Specs (2026)',
+    desc: 'Self-host VS Code in any browser with code-server: copy-paste Docker Compose, 2–4 GB RAM VPS sizing, WebSocket reverse proxy tips & open-source alternatives.',
+  },
+  'concrete-5-cms': {
+    title: 'Concrete CMS (Concrete5) Hosting & Docker Specs (2026)',
+    desc: 'Self-host Concrete CMS (formerly Concrete5): PHP/MySQL requirements, Docker setup, 2 GB RAM VPS hosting cost (~$5/mo), MIT license & open-source alternatives.',
+  },
+  onlyoffice: {
+    title: 'ONLYOFFICE Self-Hosted: Docker, RAM & 2026 VPS Specs',
+    desc: 'Self-host ONLYOFFICE Document Server (2026): 4 GB RAM VPS sizing, Docker JWT secret setup, Nextcloud integration, AGPLv3 license & top alternatives.',
+  },
+  elengrab: {
+    title: 'Elengrab Self-Hosted: 2026 Docker Compose & VPS Guide',
+    desc: 'Deploy Elengrab privately with copy-paste Docker Compose: 1 GB RAM VPS specs (~$5/mo), persistent volumes, license & media downloader alternatives.',
+  },
+  'the-battle-for-wesnoth': {
+    title: 'Battle for Wesnoth Self-Hosted Server Specs (2026)',
+    desc: 'Host your own Battle for Wesnoth multiplayer server on a low-cost Linux VPS: RAM/CPU specs, GPLv2 license, source code & game server alternatives.',
+  },
+  audiobookshelf: {
+    title: 'Audiobookshelf Self-Hosted: Docker, RAM & Alternatives',
+    desc: 'Self-host Audiobookshelf with Docker Compose: 1 GB RAM VPS specs (~$5/mo), iOS/Android offline sync, podcast archiving & open-source alternatives.',
+  },
+};
+const customAppMeta = CUSTOM_APP_TITLES[app.slug];
+const defaultAppTitle = compose
+  ? `${app.name} — Docker Compose & VPS Specs (2026)`
+  : `${app.name} — Self-Hosted Specs & Alternatives (2026)`;
+const pageTitle = customAppMeta
+  ? customAppMeta.title
+  : defaultAppTitle.length <= 60
+    ? defaultAppTitle
+    : `${app.name} — Self-Hosted Specs (2026)`.slice(0, 60);
+
+const rawDesc = `${app.name}: ${cleanDesc} Needs ${hosting.minRam} (${hosting.estVpsCost}). ${app.license} license.${compose || app.hasDocker ? ' Includes Docker Compose.' : ''}`;
+const pageDescription = customAppMeta
+  ? customAppMeta.desc
+  : rawDesc.length > 155
+    ? rawDesc.slice(0, 152).replace(/\s+\S*$/, '') + '…'
+    : rawDesc;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <!-- Breadcrumbs -->
+    <nav class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <a href={`/category/${app.categorySlug}`} class="hover:text-slate-900">{app.category}</a>
+      <span>/</span>
+      <span class="text-slate-900 font-medium">{app.name}</span>
+    </nav>
+
+    <!-- Main Card -->
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex items-start gap-4">
+          {logoUrl && (
+            <img
+              src={logoUrl}
+              alt={`${app.name} logo`}
+              width="48"
+              height="48"
+              loading="lazy"
+              decoding="async"
+              class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain shadow-2xs"
+            />
+          )}
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{app.name}</h1>
+            <span class="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700">
+              {app.license}
+            </span>
+            {app.hasDocker && (
+              <span class="rounded-md bg-sky-50 border border-sky-200 px-2 py-0.5 font-mono text-xs font-semibold text-sky-700">
+                Docker Ready
+              </span>
+            )}
+            {starText && (
+              <span class="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800">
+                ★ {app.stars?.toLocaleString()} Stars
+              </span>
+            )}
+            {app.lastPush && (
+              <span class={`rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${activity.tone === 'emerald' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : activity.tone === 'rose' ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
+                {activity.label} · {app.lastPush}
+              </span>
+            )}
+          </div>
+          <p class="mt-3 text-base text-slate-600 leading-relaxed max-w-3xl">
+            {cleanDesc}
+          </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href={app.homepage}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+        >
+          Visit Official Website ↗
+        </a>
+        <a
+          data-primary-deploy-cta
+          href={`/api/go?p=hostinger&from=/app/${app.slug}`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
+        >
+          Deploy on Hostinger KVM ($4.99/mo) ↗
+        </a>
+        <button
+          type="button"
+          data-stack-add
+          data-slug={app.slug}
+          data-name={app.name}
+          data-ram={hosting.minRam.startsWith('4 GB') ? 2048 : hosting.minRam.startsWith('512 MB') ? 384 : 768}
+          data-repo={app.sourceUrl || app.homepage}
+          data-docker={app.hasDocker ? '1' : '0'}
+          class="cursor-pointer rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 transition-colors"
+          title="Bundle this app into a multi-app docker-compose.yml & estimate total VPS RAM"
+        >
+          🐳 + Add to Stack
+        </button>
+        {app.sourceUrl && (
+          <a
+            href={app.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+          >
+            View Source Code ↗
+          </a>
+        )}
+        {app.demoUrl && (
+          <a
+            href={app.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+          >
+            Live Demo ↗
+          </a>
+        )}
+      </div>
+
+      <!-- Structured Spec Grid -->
+      <dl class="mt-8 grid gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Category</dt>
+          <dd class="mt-1 font-medium text-slate-900">
+            <a href={`/category/${app.categorySlug}`} class="text-emerald-700 hover:underline">{app.category}</a>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tech Stack / Runtime</dt>
+          <dd class="mt-1 font-mono text-slate-800">{app.stack}{app.language && !app.stack.toLowerCase().includes(app.language.toLowerCase()) ? ` · ${app.language}` : ''}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Open-Source License</dt>
+          <dd class="mt-1 font-mono text-slate-800">{app.license}</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">GitHub Health</dt>
+          <dd class="mt-1 font-mono text-slate-800">
+            {app.stars ? `★ ${app.stars.toLocaleString()} · ${app.forks?.toLocaleString() || 0} forks` : 'External Git / Self-Hosted'}
+          </dd>
+        </div>
+      </dl>
+
+      {app.topics && app.topics.length > 0 && (
+        <div class="mt-5 flex flex-wrap items-center gap-1.5">
+          {app.topics.map((t) => (
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] text-slate-600">#{t}</span>
+          ))}
+        </div>
+      )}
+
+      {matchingAltPages.length > 0 && (
+        <div class="mt-6 border-t border-slate-100 pt-6">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Commercial SaaS Replaced</p>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {matchingAltPages.map((alt) => (
+              <a
+                href={`/alternatives/${alt.slug}-open-source-alternatives`}
+                class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+              >
+                Alternative to {alt.name} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      {matchingCompares.length > 0 && (
+        <div class="mt-5 border-t border-slate-100 pt-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Head-to-Head Comparisons</p>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {matchingCompares.map((p) => (
+              <a
+                href={`/compare/${p.slug}`}
+                class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-900 hover:bg-white transition-colors"
+              >
+                {p.a.name} vs {p.b.name} →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    {fieldNote && (
+      <section class="mt-8 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-6 sm:p-7">
+        <span class="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+          2026 Practitioner Field Notes
+        </span>
+        <h2 class="mt-2.5 text-lg font-bold text-slate-900">{fieldNote.headline}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-700">{fieldNote.verdict}</p>
+        <ul class="mt-4 space-y-2 text-sm text-slate-700">
+          {fieldNote.bullets.map((b) => (
+            <li class="flex items-start gap-2">
+              <span class="mt-0.5 text-emerald-700 font-bold">•</span>
+              <span class="leading-relaxed">{b}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Official Docker Compose Snippet (1-Click Copy) -->
+    {compose && (
+      <section id="docker-compose" class="mt-8 rounded-2xl border border-slate-200 bg-slate-950 p-6 text-slate-100 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="rounded bg-sky-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300">
+              Official {compose.file} · Needs {hosting.minRam} ({hosting.minCpu})
+            </span>
+            <h2 class="mt-1.5 text-base font-bold text-white">Quick Docker Compose Reference for {app.name}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              data-primary-deploy-cta
+              href={`/api/go?p=hostinger&from=/app/${app.slug}:compose`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              class="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            >
+              Deploy on {hosting.minRam} VPS ↗
+            </a>
+            <a
+              href={compose.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+            >
+              GitHub ↗
+            </a>
+            <button
+              type="button"
+              id="copy-compose-btn"
+              class="cursor-pointer rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+            >
+              Copy YAML
+            </button>
+          </div>
+        </div>
+        <pre id="compose-code" class="mt-4 max-h-96 overflow-auto rounded-xl bg-slate-900/90 p-4 font-mono text-xs leading-relaxed text-emerald-200 border border-slate-800"><code>{compose.content}</code></pre>
+        <script is:inline>
+          (function () {
+            var btn = document.getElementById('copy-compose-btn');
+            var code = document.getElementById('compose-code');
+            if (!btn || !code) return;
+            function markCopied() {
+              btn.textContent = 'Copied ✓';
+              setTimeout(function () { btn.textContent = 'Copy YAML'; }, 1800);
+            }
+            function fallbackCopy(text) {
+              try {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand && document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) markCopied();
+              } catch (e) {}
+            }
+            btn.addEventListener('click', function () {
+              var text = (code && code.textContent) || '';
+              if (!text) return;
+              try {
+                if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                  navigator.clipboard.writeText(text).then(markCopied).catch(function () { fallbackCopy(text); });
+                } else {
+                  fallbackCopy(text);
+                }
+              } catch (e) {
+                fallbackCopy(text);
+              }
+            });
+          })();
+        </script>
+      </section>
+    )}
+
+    <!-- High-Visibility Inline VPS Deploy Strip (Directly below Docker Compose / Quick Deploy) -->
+    <InlineVpsStrip
+      contextName={app.name}
+      recommendedSpec={`${hosting.minRam} · ${hosting.minCpu} (${hosting.estVpsCost})`}
+      fromTag={`/app/${app.slug}:inline_vps`}
+    />
+
+    <!-- Practical Self-Hosting Specs & License Breakdown (Plan B) -->
+    <section id="system-requirements" class="mt-8 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-slate-900">{app.name} System Requirements &amp; Self-Hosting Guide</h2>
+        <a
+          data-primary-deploy-cta
+          href={`/api/go?p=hostinger&from=/app/${app.slug}`}
+          target="_blank"
+          rel="sponsored nofollow noopener"
+          class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+        >
+          Deploy {app.name} ({hosting.minRam}) →
+        </a>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Recommended VPS</p>
+          <p class="mt-1.5 text-sm font-semibold text-slate-900">{hosting.minRam}</p>
+          <p class="mt-0.5 text-xs text-slate-500">{hosting.minCpu} · {hosting.estVpsCost}</p>
+        </div>
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Deployment Method</p>
+          <p class="mt-1.5 text-sm font-semibold text-slate-900">{hosting.difficulty}</p>
+          <p class="mt-0.5 text-xs text-slate-500">{hosting.deployMethod}</p>
+        </div>
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Commercial Use ({app.license})</p>
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-700">{licenseInfo.commercialOk}</p>
+        </div>
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Maintenance Status</p>
+          <p class="mt-1.5 text-sm font-semibold text-slate-900">{activity.label}</p>
+          <p class="mt-0.5 text-xs text-slate-500">{app.lastPush ? `Last commit: ${app.lastPush}` : 'Community maintained'}</p>
+        </div>
+      </div>
+
+      <div class="mt-6 border-t border-slate-100 pt-5 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">Frequently Asked Questions about {app.name}</h3>
+        {appFaqs.map((f) => (
+          <div>
+            <h4 class="text-xs font-semibold text-slate-900">{f.q}</h4>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Self-Hosting VPS Affiliate Box -->
+    <div class="mt-8">
+      <VpsAffiliateBox
+        contextName={app.name}
+        recommendedRam={`${hosting.minRam} · ${hosting.minCpu}`}
+        savingsText={`Run ${app.name} privately with full data control. Recommended starting footprint: ${hosting.minRam} (${hosting.estVpsCost}).`}
+      />
+    </div>
+
+    <MicroFeedbackBar />
+
+    <!-- Related Apps in Same Category -->
+    {related.length > 0 && (
+      <section class="mt-12">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">More Open-Source {app.category}</h2>
+          <a href={`/category/${app.categorySlug}`} class="text-xs font-semibold text-emerald-700 hover:underline">
+            View all →
+          </a>
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {related.map((r) => <AppCard app={r} />)}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

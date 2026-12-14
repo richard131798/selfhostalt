@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppCard from '../../components/AppCard.astro';
+import VpsAffiliateBox from '../../components/VpsAffiliateBox.astro';
+import { categories, getAppsByCategory, type CategoryItem } from '../../lib/catalog';
+import { SITE } from '../../config/site';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryItem;
+}
+
+const { category } = Astro.props;
+const catApps = getAppsByCategory(category.slug);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `Open-Source Self-Hosted ${category.name}`,
+  numberOfItems: catApps.length,
+  itemListElement: catApps.slice(0, 20).map((a, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: a.name,
+    url: `${SITE.url}/app/${a.slug}`,
+  })),
+};
+---
+
+<BaseLayout
+  title={`Best Open-Source Self-Hosted ${category.name} (${catApps.length} Tools)`}
+  description={`Compare ${catApps.length} vetted open-source ${category.name} tools you can self-host. Filter by license and Docker support.`}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <nav class="text-xs text-slate-500 flex items-center gap-1.5">
+      <a href="/" class="hover:text-slate-900">Home</a>
+      <span>/</span>
+      <a href="/categories" class="hover:text-slate-900">Categories</a>
+      <span>/</span>
+      <span class="text-slate-900 font-medium">{category.name}</span>
+    </nav>
+
+    <div class="mt-5 max-w-3xl">
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+        Open-Source {category.name}
+      </h1>
+      <p class="mt-3 text-sm text-slate-600 leading-relaxed sm:text-base">
+        {category.description} ({catApps.length} self-hosted projects indexed.)
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {catApps.map((app) => <AppCard app={app} />)}
+    </div>
+
+    <div class="mt-12">
+      <VpsAffiliateBox contextName={`Self-Hosted ${category.name}`} />
+    </div>
+  </div>
+</BaseLayout>

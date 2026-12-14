@@ -1,0 +1,549 @@
+{
+  "apps": {
+    "code-server": {
+      "headline": "Production Deployment Notes: Running VS Code in the Browser",
+      "verdict": "code-server turns any Linux VPS into a full VS Code workstation reachable from an iPad, Chromebook, or locked-down corporate laptop. Plan for 2 vCPU / 4 GB RAM if you run TypeScript, Go, or Rust language servers — a 1 GB box will OOM as soon as two extensions index a repo.",
+      "bullets": [
+        "Reverse proxy WebSockets: put Caddy or Nginx in front of port 8080 with HTTPS (TLS is required for clipboard sync, service workers, and PWA install mode).",
+        "Extensions marketplace: code-server ships with Open VSX by default rather than Microsoft's proprietary Marketplace — verify niche proprietary extensions before migrating.",
+        "Zero-port-exposure shortcut: bind code-server to 127.0.0.1:8080 and tunnel through Tailscale or Cloudflare Tunnel instead of exposing a password login page to the public internet.",
+        "VPS sweet spot: Hetzner CX22 / CPX21 (4 GB RAM, ~$5–$8/mo) comfortably handles 1–2 active workspaces plus local Docker builds."
+      ]
+    },
+    "discourse": {
+      "headline": "Discourse Self-Hosting Reality Check (RAM, Swap & SMTP)",
+      "verdict": "Discourse is the gold standard for searchable long-form community forums, but it is NOT a tiny single-container PHP app. It bundles Ruby on Rails, PostgreSQL, Redis, and Sidekiq — budget at least 2 GB RAM (4 GB recommended for active communities) and a transactional SMTP relay before starting.",
+      "bullets": [
+        "Official deployment path: use Discourse's official discourse_docker launcher (/var/discourse/./discourse-setup) rather than third-party compose files so upgrades and PostgreSQL migrations stay supported.",
+        "SMTP is mandatory: Discourse will not finish admin account setup without working outbound email (Amazon SES, Postmark, Mailgun, or Brevo work reliably; avoid port 25 on VPS hosts).",
+        "Swap file safety net: enable a 2 GB swapfile on 2 GB RAM instances so asset precompilation during upgrades never triggers the Linux OOM killer.",
+        "Hosting cost comparison: Managed Discourse starts at $50–$100/mo, whereas a dedicated 4 GB VPS + low-volume SMTP typically runs $6–$10/mo total."
+      ]
+    },
+    "channeltube": {
+      "headline": "Self-Hosting Tips for Automated YouTube Archiving",
+      "verdict": "ChannelTube wraps yt-dlp with scheduled channel checks and a clean web UI, making it ideal for homelab media servers and offline research archives on modest hardware.",
+      "bullets": [
+        "Storage sizing matters more than CPU: 1 vCPU / 1 GB RAM is plenty for monitoring channels, but mount a dedicated media volume or NAS share for 1080p/4K downloads.",
+        "Keep yt-dlp fresh: rebuild or pull the latest container image monthly (or use Watchtower) whenever YouTube changes player signatures.",
+        "Respect rate limits: stagger channel check intervals and pass cookies only when archiving private/member playlists you own."
+      ]
+    },
+    "elengrab": {
+      "headline": "Lightweight Media Downloader & Viewer Deployment Notes",
+      "verdict": "ElenGrab combines fast cross-platform downloading with a built-in browser media viewer — a crisp single-container utility for small VPS boxes or home NAS setups.",
+      "bullets": [
+        "Runs comfortably on 1 vCPU / 1 GB RAM with fast disk I/O for remuxing audio/video streams.",
+        "Always persist the downloads directory to a host bind mount so container upgrades never wipe saved media.",
+        "Place behind basic auth, Authelia, or Tailscale if hosted on a public VPS so third parties cannot consume your outbound bandwidth."
+      ]
+    },
+    "bitpoll": {
+      "headline": "Privacy-First Doodle Alternative Deployment Notes",
+      "verdict": "Bitpoll replaces ad-heavy scheduling polls like Doodle with a fast, login-optional Django/PostgreSQL app suited for universities, clubs, and distributed teams.",
+      "bullets": [
+        "Tiny footprint: runs easily on a 1 GB RAM VPS alongside Caddy and PostgreSQL.",
+        "Configure ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS to match your exact HTTPS domain before sharing poll links externally.",
+        "Optional SMTP unlocks instant email notifications when participants vote or when a final meeting slot is selected."
+      ]
+    },
+    "drupal-commerce": {
+      "headline": "Drupal Commerce Production Setup: Composer, PHP-FPM & EU Shop Compliance",
+      "verdict": "Drupal Commerce is built for complex B2B catalogs, multi-currency VAT rules, and custom checkout workflows where Shopify or WooCommerce hit plugin limits. Budget at least 2 vCPU / 2–4 GB RAM (PHP-FPM + OPcache + Redis + MariaDB/PostgreSQL) and manage every module strictly via Composer.",
+      "bullets": [
+        "Composer-only installs: never drop zip archives into modules/ — initialize via composer create-project drupalcommerce/project-base so Commerce Core, Address, and Price dependencies stay aligned.",
+        "Performance essentials: enable PHP OPcache, Redis page caching, and Varnish or Cloudflare CDN for anonymous product catalog pages.",
+        "EU / DACH webshop strength: native multi-store, multi-language, and tax/VAT zone calculation without $299+/mo SaaS enterprise tiers."
+      ]
+    },
+    "concrete-5-cms": {
+      "headline": "Concrete CMS (Concrete5) Self-Hosting Notes (LAMP/LEMP & Backups)",
+      "verdict": "Concrete CMS gives non-technical editors true in-context drag-and-drop editing on the live page without WordPress plugin sprawl. It runs cleanly on standard PHP 8.2+ and MariaDB/MySQL on a modest 2 GB RAM VPS.",
+      "bullets": [
+        "PHP extensions check: ensure gd (or imagick), mbstring, zip, curl, and pdo_mysql are installed before running the web installer.",
+        "Caching & assets: enable Full Page Caching and CSS/JS minification inside Dashboard → System & Settings → Optimization before going live.",
+        "Zero-downtime backups: dump MariaDB plus the application/files/ directory nightly to S3 or Backblaze B2."
+      ]
+    },
+    "navidrome-music-server": {
+      "headline": "Navidrome Audio Streaming Server: Subsonic Compatibility & Low-RAM Footprint",
+      "verdict": "Navidrome is one of the leanest self-hosted media servers available — written in Go, it streams 50,000+ FLAC/MP3 tracks smoothly on a Raspberry Pi or $4/mo VPS using under 100 MB of RAM, and works with every Subsonic/OpenSubsonic mobile app (Symfonium, Amperfy, Substreamer, DSub).",
+      "bullets": [
+        "Read-only music mount: bind-mount your /music folder as :ro in Docker so the server can index tags without ever risking file modification.",
+        "On-the-fly transcoding: install FFmpeg (bundled in official deluan/navidrome image) to transcode lossless FLAC to 128–192 kbps Opus for mobile data streaming.",
+        "Last.fm & ListenBrainz scrobbling: built directly into Navidrome without external plugins."
+      ]
+    },
+    "audiobookshelf": {
+      "headline": "Audiobookshelf Deployment Notes: Replacing Audible on Your Own Server",
+      "verdict": "Audiobookshelf is the undisputed gold standard for self-hosted audiobooks and podcasts — with native iOS/Android offline sync, chapter tracking, multi-user progress sync, and direct M4B/MP3 streaming on 1 GB RAM.",
+      "bullets": [
+        "Folder structure matters: organize libraries as /audiobooks/Author Name/Book Title/ so the metadata scanner matches Audible/OpenLibrary covers automatically.",
+        "Separate persistent volumes: keep /config and /metadata on fast SSD storage while storing large audio files on HDD or NAS shares.",
+        "HTTPS for mobile apps: reverse-proxy port 13378 behind Caddy or Nginx with WebSocket support so mobile progress sync stays instant."
+      ]
+    },
+    "appwrite": {
+      "headline": "Self-Hosting Appwrite vs. Firebase & Supabase (RAM & Scaling Reality)",
+      "verdict": "Appwrite delivers Auth, Databases, Storage, Realtime, and Serverless Functions in one cohesive developer console. Because it orchestrates multiple microservices (MariaDB, Redis, Traefik, Workers, Executor), allocate at least 2 vCPU / 4 GB RAM for production stability.",
+      "bullets": [
+        "Production sizing: 2 GB RAM works for hobby tests, but 4 GB+ RAM is strongly recommended once you enable Functions and real-time subscriptions.",
+        "External S3 storage: configure S3/R2/MinIO in _APP_STORAGE_DEVICE early so user uploads do not fill your VPS root disk.",
+        "SMTP for Auth: connect Resend, Postmark, or Amazon SES in .env before inviting users so verification and password-reset emails reach the inbox."
+      ]
+    },
+    "onlyoffice": {
+      "headline": "ONLYOFFICE Document Server 2026 RAM, JWT & Connection Limits",
+      "verdict": "ONLYOFFICE delivers the highest Microsoft Word/Excel/PowerPoint (OOXML) fidelity of any open-source web suite, especially when paired with Nextcloud or OwnCloud.",
+      "bullets": [
+        "Hardware baseline: Allocate at least 2 vCPU / 4 GB RAM (2 GB works only for 1–3 light editors and will OOM on large spreadsheets).",
+        "JWT secret enforcement: Recent ONLYOFFICE Docker images enable JWT_ENABLED=true by default — set an explicit JWT_SECRET env var and paste the exact same token into Nextcloud.",
+        "Community Edition cap: The free AGPLv3 Community Document Server supports up to 20 simultaneous editing tabs; larger orgs should benchmark Collabora Online alongside ONLYOFFICE."
+      ]
+    }
+  },
+  "alternatives": {
+    "lastpass": {
+      "en": {
+        "headline": "Migrating Off LastPass in 15 Minutes: Vaultwarden vs. Full Bitwarden",
+        "verdict": "For 95% of individuals and teams under 50 seats, Vaultwarden (the lightweight Rust re-implementation of the Bitwarden server API) is the clear winner: it uses ~50 MB of RAM instead of Bitwarden's 4 GB MSSQL stack while staying 100% compatible with official Bitwarden desktop, iOS, Android, and browser extensions.",
+        "bullets": [
+          "1-step import: export your LastPass vault as CSV, import directly into Vaultwarden's Web Vault, then immediately delete the plaintext CSV from disk.",
+          "HTTPS is non-negotiable: Bitwarden clients require valid TLS (Caddy automatic Let's Encrypt handles this in 4 lines) because WebCrypto APIs are disabled over plain HTTP.",
+          "Backup strategy: run a nightly SQLite .backup cron job encrypted with age/gpg to S3 or Backblaze B2 — your entire password database is usually under 5 MB."
+        ]
+      },
+      "de": {
+        "headline": "Praxis-Guide: Umstieg von LastPass auf Vaultwarden (DSGVO-konform & unter 5 €/Monat)",
+        "verdict": "Für Einzelpersonen und Teams bis 50 Nutzer ist Vaultwarden (in Rust geschrieben) die beste Open-Source-Alternative zu LastPass: Es benötigt nur ca. 50 MB RAM statt 4 GB wie der offizielle Bitwarden-Server und funktioniert nahtlos mit allen offiziellen Bitwarden-Apps (iOS, Android, Browser-Erweiterungen).",
+        "bullets": [
+          "Einfacher Import: LastPass-Tresor als CSV exportieren, im Vaultwarden-Web-Tresor direkt importieren und die CSV-Datei danach sicher löschen.",
+          "Volle DSGVO-Kontrolle: Auf einem deutschen/EU-VPS (z. B. Hetzner CX22 ab ~4,50 €/Monat) verlassen Passwörter niemals den eigenen Server.",
+          "Pflicht-Tipp für den Betrieb: HTTPS über Caddy oder Nginx Proxy Manager aktivieren (WebCrypto benötigt TLS) und ein tägliches verschlüsseltes SQLite-Backup einrichten."
+        ]
+      }
+    },
+    "confluence": {
+      "en": {
+        "headline": "How to Pick the Right Open-Source Confluence Replacement",
+        "verdict": "Don't pick a wiki on GitHub stars alone — pick by how your team actually writes and authenticates. BookStack wins for effortless 5-minute setup, Outline wins for modern Notion/Confluence polish (if you already run OIDC/Google SSO), and Wiki.js wins for Git-backed Markdown sync.",
+        "bullets": [
+          "BookStack (2 GB RAM): Books → Chapters → Pages hierarchy feels instantly familiar to non-technical staff; built-in WYSIWYG + Markdown and zero external auth dependency.",
+          "Outline (2–4 GB RAM): Fastest modern editor, real-time multiplayer, and Slack/SSO integration — requires PostgreSQL, Redis, S3-compatible storage, and an OIDC/Google/Slack identity provider.",
+          "Docmost & Wiki.js (1–2 GB RAM): Great middle ground when engineering teams want native Markdown, diagrams (Mermaid/Draw.io), and clean space permissions without Atlassian's per-seat tax."
+        ]
+      },
+      "de": {
+        "headline": "Confluence Self-Hosted Alternativen: BookStack vs. Outline vs. Wiki.js",
+        "verdict": "Nach dem Ende von Atlassian Server suchen viele Teams eine schnelle, DSGVO-konforme Wiki-Alternative. BookStack überzeugt durch 5-Minuten-Setup ohne externe Abhängigkeiten, Outline durch modernes Notion-Feeling (mit OIDC/SSO) und Wiki.js durch Git-Markdown-Sync.",
+        "bullets": [
+          "BookStack (1–2 GB RAM): Klare Struktur (Regale → Bücher → Kapitel → Seiten), ideal für nicht-technische Teams und ohne Pflicht-SSO.",
+          "Outline (2–4 GB RAM): Echtzeit-Kollaboration auf Confluence/Notion-Niveau; benötigt PostgreSQL, Redis, S3 und OIDC/Google/Slack Login.",
+          "Wiki.js & Docmost (1–2 GB RAM): Perfekt für Entwicklerteams mit Markdown, Mermaid-Diagrammen und Git-Synchronisation."
+        ]
+      }
+    },
+    "launchdarkly": {
+      "en": {
+        "headline": "Feature Flags vs. Full Experimentation: Choosing a LaunchDarkly Alternative",
+        "verdict": "LaunchDarkly gets expensive fast once MAUs or seats scale. If you want integrated A/B testing + product analytics + session replay in one stack, pick PostHog; if you want pure low-latency feature flags with minimal infrastructure, pick Flipt or Flagsmith.",
+        "bullets": [
+          "PostHog (4–8 GB RAM): Best all-in-one replacement when you need statistical A/B experimentation tied directly to funnels, retention, and revenue events.",
+          "Flipt (512 MB–1 GB RAM, Go binary): GitOps-native, ultra-low-latency gRPC/REST flag evaluation with OpenFeature SDK support — easy to run as a sidecar or small VPS container.",
+          "Flagsmith & FeatBit (2 GB RAM): Strong RBAC, environment promotion, and percentage rollouts for teams migrating complex enterprise flag rules off LaunchDarkly."
+        ]
+      }
+    },
+    "docusign": {
+      "en": {
+        "headline": "Self-Hosted DocuSign & E-Signature API Comparison (2026)",
+        "verdict": "DocuSign's per-envelope and API developer plans add up quickly for agencies, real estate teams, and SaaS apps. DocuSeal and Documenso both provide legally binding ESIGN/eIDAS audit trails, multi-signer routing, and clean REST APIs/webhooks on a single $5/mo VPS.",
+        "bullets": [
+          "DocuSeal (1–2 GB RAM, Ruby): Fastest drag-and-drop PDF form builder, embeddable signing widget for SaaS apps, SMS/email reminders, and dead-simple single-container Docker deployment.",
+          "Documenso (2 GB RAM, TypeScript/Next.js + Postgres): Clean modern UI, strong developer API & webhook support, and native PKCS#12 PDF cryptographic certificate signing.",
+          "OpenSign (2–4 GB RAM): Feature-rich envelope templates, custom branding, and audit certificates for teams replacing DocuSign Business Pro."
+        ]
+      },
+      "de": {
+        "headline": "DocuSign-Alternativen im Praxis-Vergleich (DSGVO, API & Self-Hosting 2026)",
+        "verdict": "DocuSign wird bei vielen Umschlägen oder API-Zugriffen schnell teuer. Mit DocuSeal oder Documenso betreibst du eine rechtssichere, eIDAS-freundliche E-Signatur-Plattform inkl. Audit-Trail und REST-API auf einem 5-€-VPS in Deutschland/EU.",
+        "bullets": [
+          "DocuSeal (1–2 GB RAM): Extrem schneller Drag-and-Drop-PDF-Builder, einbettbares Signatur-Widget für eigene Web-Apps und Ein-Container-Docker-Start.",
+          "Documenso (2 GB RAM, TypeScript + PostgreSQL): Moderne Oberfläche, saubere Webhooks/API und kryptografische PKCS#12-PDF-Zertifikate.",
+          "DSGVO-Vorteil: Verträge, Ausweiskopien und Unterschriften bleiben zu 100 % auf dem eigenen Server statt in US-Clouds."
+        ]
+      },
+      "es": {
+        "headline": "Alternativas Open Source a DocuSign (Firma Electrónica y API Propia)",
+        "verdict": "DocuSeal y Documenso reemplazan los planes costosos por sobre de DocuSign con firma electrónica auditable, flujo multi-firmante y API REST completa en un VPS de $5/mes.",
+        "bullets": [
+          "DocuSeal (1–2 GB RAM): Editor visual muy ágil, formulario embebible en tu web y despliegue en Docker en 2 minutos.",
+          "Documenso (2 GB RAM): Firma PDF con certificado criptográfico PKCS#12, webhooks modernos y control total de tus documentos."
+        ]
+      }
+    },
+    "asana": {
+      "en": {
+        "headline": "Asana Self-Hosting Trade-Offs: Plane vs. Vikunja vs. OpenProject",
+        "verdict": "Pick Plane (4 GB RAM) if your engineering/product team wants a Jira + Linear + Asana hybrid UI; pick Vikunja (512 MB RAM) if you want a lightning-fast Kanban & task tracker on a tiny VPS; pick OpenProject for strict Gantt charts and PMO governance.",
+        "bullets": [
+          "RAM reality check: Plane runs multiple services (Django, Next.js, Postgres, Redis, RabbitMQ/MinIO) so allocate at least 4 GB RAM; Vikunja ships as a single Go binary needing <256 MB.",
+          "Cost savings: A 15-person team on Asana Business (~$3,700+/yr) typically drops to under $100/yr total on a self-hosted 4 GB VPS."
+        ]
+      },
+      "de": {
+        "headline": "Asana-Alternativen im Praxis-Check: Plane vs. Vikunja vs. OpenProject",
+        "verdict": "Plane eignet sich ideal für moderne Produkt- und Entwicklerteams (mind. 4 GB RAM einplanen), Vikunja ist extrem schlank (<256 MB RAM als Go-Binary) für schnelle Kanban-Boards, und OpenProject (aus Deutschland) glänzt bei klassischen Gantt-Plänen und DSGVO-konformem Projektmanagement.",
+        "bullets": [
+          "Hardware-Tipp: Für Vikunja oder Leantime reicht ein kleiner 2-GB-VPS (~4 €/Monat); für Plane oder OpenProject empfiehlt sich ein 4-GB-VPS (z. B. Hetzner CX22).",
+          "Enorme Ersparnis: Schon ab 10 Teammitgliedern spart Self-Hosting über 2.500 € pro Jahr gegenüber SaaS-Lizenzgebühren pro Sitzplatz."
+        ]
+      }
+    },
+    "google-analytics": {
+      "en": {
+        "headline": "Cookie-Free Google Analytics Alternatives (GDPR & Performance)",
+        "verdict": "Umami (PostgreSQL, ~512 MB RAM) and Plausible (ClickHouse, 2–4 GB RAM) both drop page weight from GA4's heavy script to <2 KB and eliminate cookie consent banners in the EU.",
+        "bullets": [
+          "Choose Umami for 5–100 small/medium sites on a single $5/mo VPS — zero ClickHouse memory overhead and built-in multi-site dashboards.",
+          "Choose Plausible when tracking millions of monthly events where ClickHouse aggregation shines.",
+          "Choose Matomo only if you explicitly need legacy GA-style heatmaps/funnels and have 4 GB+ RAM."
+        ]
+      },
+      "fr": {
+        "headline": "Alternatives Open-Source à Google Analytics conformes RGPD / CNIL",
+        "verdict": "Umami (~512 Mo RAM, PostgreSQL) et Plausible (2–4 Go RAM, ClickHouse) remplacent GA4 par un script ultra-léger (<2 Ko), sans cookies tiers et respectueux des recommandations CNIL/RGPD.",
+        "bullets": [
+          "Umami : idéal pour héberger 10 à 100 sites sur un seul VPS à 5 €/mois, sans la lourdeur mémoire de ClickHouse.",
+          "Plausible : parfait pour les sites à très fort trafic (millions de pages vues/mois) grâce à ClickHouse.",
+          "Matomo : recommandé si vous avez besoin de rapports détaillés type Universal Analytics et d'au moins 4 Go de RAM."
+        ]
+      },
+      "es": {
+        "headline": "Alternativas Open Source a Google Analytics sin Cookies (RGPD)",
+        "verdict": "Umami (~512 MB RAM, PostgreSQL) y Plausible (2–4 GB RAM, ClickHouse) sustituyen el pesado script de GA4 por un rastreador ligero (<2 KB) sin cookies de terceros ni banners molestos.",
+        "bullets": [
+          "Umami: La opción más ligera para gestionar de 5 a 100 webs en un solo VPS económico de $5/mes.",
+          "Plausible: Ideal para sitios con millones de visitas mensuales gracias a la velocidad de ClickHouse.",
+          "Matomo: Recomendado solo si necesitas informes avanzados tipo Universal Analytics y cuentas con 4 GB+ de RAM."
+        ]
+      }
+    },
+    "jira": {
+      "en": {
+        "headline": "Open-Source Jira Alternatives That Developers Actually Enjoy Using",
+        "verdict": "If Jira feels bloated and slow, Plane (Linear + Jira ergonomics) and OpenProject (EU enterprise Gantt & governance) are the two standout self-hosted replacements — while Taiga and Vikunja shine on smaller VPS budgets.",
+        "bullets": [
+          "Plane (4 GB RAM): Best fit for product & engineering sprints, cycles, modules, and clean GitHub sync without per-seat Atlassian pricing.",
+          "OpenProject (2–4 GB RAM, developed in Germany): Strongest choice for European compliance, work packages, time tracking, and strict PMO roadmaps.",
+          "Vikunja / Taiga (1–2 GB RAM): Lightweight Agile/Scrum boards when you want low server overhead for a 5–20 person team."
+        ]
+      },
+      "de": {
+        "headline": "Europäische & Open-Source Jira-Alternativen (Self-Hosted 2026)",
+        "verdict": "Wer nach einer schnellen, DSGVO-konformen oder europäischen Jira-Alternative sucht, greift meist zu OpenProject (aus Deutschland, inkl. Gantt & Zeiterfassung) oder Plane (modernes Linear/Jira-UI für Produktteams).",
+        "bullets": [
+          "OpenProject (Made in Germany, 2–4 GB RAM): Stark bei klassischem & agilem Projektmanagement, Arbeitspaketen, Rollenrechten und EU-Compliance.",
+          "Plane (4 GB RAM): Sehr schnelle Entwickler-Oberfläche für Sprints, Zyklen und GitHub-Integration ohne Atlassian-Lizenzkosten.",
+          "Server-Empfehlung: Auf einem 4-GB-EU-VPS (z. B. Hetzner CX22) laufen beide stabil für Teams bis 50 Personen."
+        ]
+      }
+    },
+    "sentry": {
+      "en": {
+        "headline": "Self-Hosted Sentry vs. GlitchTip: The 16 GB RAM Warning",
+        "verdict": "Official self-hosted Sentry is powerful, but it requires 16 GB+ RAM (Kafka, ClickHouse, Relay, Snuba, Postgres, Redis). For startups and solo founders who want Sentry SDK compatibility on a $5–$10/mo VPS, GlitchTip is the #1 open-source alternative.",
+        "bullets": [
+          "GlitchTip (512 MB–1 GB RAM): Drop-in compatible with existing @sentry/* SDKs — swap your DSN URL and keep error tracking, uptime checks, and performance alerts at 1/16th the RAM.",
+          "SigNoz & Uptrace (4 GB RAM): Better pick when you want full OpenTelemetry traces, logs, and metrics alongside exception tracking.",
+          "When to self-host full Sentry: Only if you already operate a 16–32 GB RAM observability node and specifically need Sentry Session Replay and profiling."
+        ]
+      }
+    },
+    "1password": {
+      "en": {
+        "headline": "Best Free & Self-Hosted 1Password Alternatives (Vaultwarden vs. Passbolt)",
+        "verdict": "Vaultwarden gives individuals and families a near-identical 1Password experience (autofill on iOS, Android, Chrome, macOS, and passkeys) using official Bitwarden clients on just ~50 MB of RAM, while Passbolt focuses on GPG-encrypted team credential sharing.",
+        "bullets": [
+          "Vaultwarden (50 MB RAM, Rust): Free self-hosted Bitwarden-compatible server with TOTP authenticator, shared organizations, and zero per-seat cost.",
+          "Passbolt (1–2 GB RAM): Purpose-built for DevOps & agencies needing granular folder RBAC, audit logs, and OpenPGP key verification.",
+          "Migration tip: Export 1Password as 1PUX or CSV, import into Vaultwarden over HTTPS, then securely wipe the export file."
+        ]
+      }
+    },
+    "miro": {
+      "en": {
+        "headline": "Open-Source Miro Alternatives: Excalidraw vs. Penpot vs. AFFiNE",
+        "verdict": "No single tool copies every Miro widget, so match the tool to your workflow: Excalidraw wins for instant architecture sketches, AFFiNE combines whiteboard + docs, and Penpot covers collaborative UI design.",
+        "bullets": [
+          "Excalidraw (256 MB RAM): Zero-friction infinite canvas for system diagrams and sprint retros; self-hosts as a tiny static bundle + optional collab room.",
+          "AFFiNE (2 GB RAM): Closest all-in-one Notion + Miro hybrid with edgeless whiteboards, Kanban, and local-first privacy.",
+          "TLDraw & Penpot: Great options when engineering or design teams want embeddable canvases or Figma/Miro-style vector frames."
+        ]
+      },
+      "de": {
+        "headline": "Open-Source Alternativen zu Miro (DSGVO-konformes Whiteboard)",
+        "verdict": "Für schnelle Architektur-Skizzen und Workshops ist Excalidraw unschlagbar leichtgewichtig; für kombinierte Docs + Whiteboards punktet AFFiNE, und für UI-Teams bietet Penpot volle Vektor-Kollaboration auf dem eigenen Server.",
+        "bullets": [
+          "Excalidraw (<256 MB RAM): Sofort einsatzbereites Whiteboard für Diagramme und Retrospektiven ohne Cloud-Zwang.",
+          "AFFiNE (2 GB RAM): Kombiniert unendliche Zeichenfläche (Edgeless Mode) mit Dokumenten — ideal als datenschutzfreundliche Miro- & Notion-Alternative."
+        ]
+      }
+    },
+    "eventbrite": {
+      "en": {
+        "headline": "Self-Hosted Eventbrite Alternatives With Zero Ticket Commission",
+        "verdict": "Eventbrite fees quickly eat 6%–10% of paid ticket revenue. Self-hosting Pretix or Hi.Events lets you connect Stripe directly so you pay only standard card processing fees with full attendee data ownership.",
+        "bullets": [
+          "Pretix (1–2 GB RAM, Python/Django): Battle-tested for conferences and concerts — supports seating charts, voucher codes, Apple Wallet passes, and check-in apps.",
+          "Hi.Events (2 GB RAM, Laravel + React): Modern Eventbrite-style UI with Stripe checkout, custom ticket tiers, and clean attendee email blasts.",
+          "Mobilizon (1–2 GB RAM): Best lightweight choice for free community meetups and federated local events."
+        ]
+      },
+      "de": {
+        "headline": "Eventbrite-Alternativen ohne Ticket-Provision (Pretix & Hi.Events)",
+        "verdict": "Mit Pretix (aus Deutschland, DSGVO-konform) oder Hi.Events verkaufst du Tickets direkt über Stripe oder Überweisung ohne Eventbrite-Gebühren — ideal für Konferenzen, Vereine und Workshops.",
+        "bullets": [
+          "Pretix (1–2 GB RAM): Profi-Lösung mit Sitzplänen, Rechnungen mit MwSt., Gutscheincodes und eigener Check-in-App.",
+          "Hi.Events (2 GB RAM): Moderne Benutzeroberfläche für schnelle Event-Landingpages mit direkter Stripe-Anbindung."
+        ]
+      },
+      "es": {
+        "headline": "Alternativas Open Source a Eventbrite Sin Comisiones por Entrada",
+        "verdict": "Pretix y Hi.Events te permiten vender entradas conectando directamente Stripe o transferencia bancaria, conservando el 100% de tus datos de asistentes y ahorrando las comisiones de Eventbrite.",
+        "bullets": [
+          "Pretix (1–2 GB RAM): Robusto para congresos y conciertos, con control de aforo, códigos promocionales y app de check-in.",
+          "Hi.Events (2 GB RAM): Interfaz moderna muy similar a Eventbrite, rápida de desplegar con Docker."
+        ]
+      }
+    },
+    "buffer": {
+      "en": {
+        "headline": "Self-Hosted Buffer Alternatives: Postiz vs. Mixpost (Operator Notes)",
+        "verdict": "Buffer charges per social channel — scaling across multiple brands or sites gets expensive fast. Postiz (Node.js/NestJS + Postgres + Redis) and Mixpost (Laravel) let you schedule unlimited channels and automate posting via REST API & MCP from one $6–$10/mo VPS.",
+        "bullets": [
+          "Postiz (2–4 GB RAM): Supports 20+ platforms (X, LinkedIn, YouTube, Pinterest, Threads, Bluesky, Dev.to), built-in AI helper, public API, and native MCP server for automated multi-site queues.",
+          "Mixpost (1–2 GB RAM): Clean, fast Laravel interface ideal if you prefer a simple Buffer-like calendar with minimal server setup.",
+          "Reverse proxy tip: Always expose Postiz behind HTTPS (Caddy or Cloudflare Tunnel) with exact FRONTEND_URL / MAIN_URL match so OAuth callbacks succeed cleanly."
+        ]
+      }
+    },
+    "typeform": {
+      "en": {
+        "headline": "Self-Hosted Typeform Alternatives With Zero Code & Unlimited Responses",
+        "verdict": "Typeform caps monthly responses aggressively on starter tiers. Formbricks, HeyForm, and Budibase/NocoDB give you conversational no-code form builders with conditional logic and webhooks on a 1–2 GB VPS.",
+        "bullets": [
+          "Formbricks (1–2 GB RAM): Polished Typeform-style one-question-at-a-time flows plus in-app micro-surveys and webhook triggers.",
+          "HeyForm & OpnForm (1 GB RAM): Drag-and-drop no-code builders with file uploads, custom domains, and instant CSV/webhook export."
+        ]
+      },
+      "de": {
+        "headline": "No-Code Formular-Editor Open Source (Typeform selbst hosten)",
+        "verdict": "Für interaktive Formulare ohne Programmierung auf dem eigenen Server sind Formbricks, HeyForm und OpnForm die stärksten DSGVO-konformen Typeform-Alternativen ohne Antwort-Limits.",
+        "bullets": [
+          "Formbricks (1–2 GB RAM): Ein-Frage-pro-Schritt-Design wie Typeform, bedingte Logik (Skip Logic) und Webhooks.",
+          "HeyForm / OpnForm (1 GB RAM): Drag-and-Drop-Editor ohne Code, Datei-Uploads und volle Datenhoheit in der EU."
+        ]
+      }
+    },
+    "airtable": {
+      "en": {
+        "headline": "Self-Hosted Airtable Alternatives: NocoDB vs. Baserow",
+        "verdict": "Choose NocoDB if you want an instant spreadsheet UI on top of an existing PostgreSQL/MySQL database; choose Baserow if you want a standalone collaborative Airtable workspace with rich row-level permissions and forms.",
+        "bullets": [
+          "NocoDB (1–2 GB RAM): Connects directly to existing production SQL databases without migrating schemas, plus REST APIs and webhooks.",
+          "Baserow (2 GB RAM): Feels closest to Airtable for non-technical ops teams with gallery, Kanban, calendar, and form views."
+        ]
+      },
+      "fr": {
+        "headline": "Alternatives Open-Source à Airtable : NocoDB vs Baserow (RGPD 2026)",
+        "verdict": "Choisissez NocoDB pour ajouter instantanément une interface tableur sur votre base PostgreSQL/MySQL existante ; choisissez Baserow pour un espace collaboratif complet de type Airtable hébergé en Europe sur un VPS à 5 €/mois.",
+        "bullets": [
+          "NocoDB (1–2 Go RAM) : se connecte directement à vos bases SQL existantes sans migration, avec API REST et webhooks.",
+          "Baserow (2 Go RAM) : expérience très proche d'Airtable avec vues Grille, Kanban, Galerie, Calendrier et formulaires publics.",
+          "Économie TCO : une équipe de 10 personnes sur Airtable Team (~2 880 $/an) passe à ~60 $/an sur un VPS NVMe dédié."
+        ]
+      }
+    },
+    "disqus": {
+      "en": {
+        "headline": "Lightweight Self-Hosted Disqus Alternatives (Zero Ad Tracking)",
+        "verdict": "Disqus injects heavy third-party ads and trackers that crush Core Web Vitals. Remark42 (Go, ~30 MB RAM) and Isso replace Disqus with a fast, privacy-first comment embed under 50 KB.",
+        "bullets": [
+          "Remark42 (30–64 MB RAM): Single Go binary with embedded BoltDB (no external DB needed), OAuth + anonymous/email login, and Markdown.",
+          "Giscus (0 MB server): If your audience is technical, Giscus stores comments directly in GitHub Discussions for free."
+        ]
+      },
+      "de": {
+        "headline": "DSGVO-konforme Disqus-Alternativen ohne Tracking",
+        "verdict": "Remark42 (Go-Binary, ~30 MB RAM) und Isso ersetzen Disqus ohne Werbe-Tracker, ohne Cookie-Banner und mit deutlich besserem PageSpeed.",
+        "bullets": [
+          "Remark42: Läuft komplett ohne externe Datenbank (BoltDB), unterstützt Markdown, E-Mail-Benachrichtigungen und Import aus Disqus-XML."
+        ]
+      }
+    },
+    "postman": {
+      "en": {
+        "headline": "Replacing Postman Without Cloud Lock-In: Hoppscotch vs. Bruno (2026)",
+        "verdict": "Postman now requires cloud accounts and restricts local Scratch Pad workflows. For self-hosted web teams, Hoppscotch Community Edition runs in Docker on a $4/mo VPS with real-time shared workspaces, GraphQL/WebSocket testing, and zero seat fees; for Git-native desktop workflows, Bruno stores collections as plain-text files right inside your repository.",
+        "bullets": [
+          "Zero-friction migration: import your existing Postman Collection JSON v2.1 and environment variables directly into Hoppscotch or Bruno in under 60 seconds.",
+          "Self-hosted Hoppscotch sizing: runs comfortably on a 1 vCPU / 2 GB RAM VPS (Hetzner CX22 or DigitalOcean) alongside PostgreSQL via a single Docker Compose stack.",
+          "Private network testing: because a self-hosted Hoppscotch instance sits inside your VPN/Tailnet, your team can test internal staging APIs without punching holes through the firewall."
+        ]
+      }
+    },
+    "wayback-machine": {
+      "en": {
+        "headline": "Building a Private Wayback Machine: ArchiveBox vs. Linkwarden (2026)",
+        "verdict": "Public web archives miss paywalled docs, internal research, and pages blocked by robots.txt. ArchiveBox is the gold standard for forensic snapshots (saving WARC, SingleFile HTML, PDF, screenshot, and yt-dlp media on your own disk), while Linkwarden shines as a visual team bookmark archive with full-text search and browser extensions.",
+        "bullets": [
+          "Storage planning: budget ~2–5 MB per archived page with Chromium screenshots + SingleFile HTML enabled; mount an attached block volume or S3/Backblaze B2 sync on a $5/mo VPS.",
+          "Anti-rot automation: feed RSS feeds, Pocket/Raindrop exports, or browser bookmark folders into ArchiveBox on a nightly cron job so cited references never 404.",
+          "Bandwidth & RAM tip: Chromium headless archiving spikes to ~1.5 GB RAM during batch runs — give your container at least 2 GB RAM (4 GB if archiving concurrently)."
+        ]
+      }
+    },
+    "amplitude": {
+      "en": {
+        "headline": "PostHog vs. Matomo vs. Aptabase: Product Analytics RAM Sizing",
+        "verdict": "Amplitude charges steep MTU/event overages once a SaaS grows. PostHog is the closest drop-in funnel & retention replacement, but its ClickHouse + Kafka stack needs 8–16 GB RAM; for lightweight mobile/desktop telemetry on a $5/mo VPS, pick Aptabase or Countly.",
+        "bullets": [
+          "PostHog Hobby Deploy (8 GB RAM min): Ships funnels, session replay, feature flags, and A/B testing in one stack — budget a $12–$20/mo NVMe VPS with swap enabled for ClickHouse.",
+          "Matomo & Countly CE (2–4 GB RAM): Mature MariaDB/MongoDB alternatives that run cleanly on a $5–$8/mo VPS with EU-resident GDPR compliance and zero third-party cookies.",
+          "Aptabase (512 MB–1 GB RAM): Purpose-built for indie desktop/mobile apps when you only need privacy-first event counts without operating ClickHouse."
+        ]
+      }
+    },
+    "audible": {
+      "en": {
+        "headline": "Audiobookshelf vs. Calibre-Web: Choosing Your Self-Hosted Audio Library",
+        "verdict": "If you listen to DRM-free M4B/MP3 audiobooks and podcasts across iOS/Android with synced playback position, Audiobookshelf is the clear #1 self-hosted Audible replacement.",
+        "bullets": [
+          "Audiobookshelf (1 GB RAM): Native chapter markers, sleep timers, offline mobile sync (iOS TestFlight / Android app), multi-user progress tracking, and automatic podcast archiving.",
+          "Calibre-Web & Kavita (512 MB–1 GB RAM): Better suited when your library is primarily EPUB/PDF ebooks and comics rather than long-form audio.",
+          "Storage & backup tip: Mount your /audiobooks library read-only on a Hetzner Storage Box or home NAS and keep only SQLite metadata on fast NVMe."
+        ]
+      }
+    },
+    "zapier": {
+      "en": {
+        "headline": "Self-Hosting Zapier Alternatives: Activepieces vs. Kestra vs. Automatisch (2026)",
+        "verdict": "Zapier's per-task billing scales aggressively once webhooks fire thousands of times a week. Self-hosting Activepieces (MIT, 2 GB RAM) or Automatisch on a $5/mo VPS gives your team unlimited workflow runs, custom TypeScript/Node steps, and full API credential isolation.",
+        "bullets": [
+          "Activepieces (2 GB RAM, Docker Compose): Cleanest Zapier-like visual builder with 200+ connectors, MIT core license, and built-in webhook queues.",
+          "Kestra (4 GB RAM, JVM + Postgres): Best choice for engineering teams running event-driven data pipelines, cron backfills, and heavy ETL jobs.",
+          "Reverse proxy requirement: Expose your webhook endpoint over HTTPS (Caddy or Cloudflare Tunnel) so Stripe, GitHub, and Slack webhooks verify cleanly."
+        ]
+      },
+      "es": {
+        "headline": "Alternativas Open Source a Zapier Sin Límites de Tareas (Activepieces y Kestra)",
+        "verdict": "Zapier cobra por cada tarea ejecutada y dispara el presupuesto en cuanto automatizas formularios o CRM. Autoalojar Activepieces o Automatisch con Docker en un VPS de $5/mes elimina el límite mensual de ejecuciones.",
+        "bullets": [
+          "Activepieces (2 GB RAM, Docker Compose): Editor visual muy similar a Zapier con más de 200 integraciones, licencia MIT y pasos personalizados en TypeScript.",
+          "Kestra (4 GB RAM): Ideal para equipos técnicos que orquestan flujos ETL, webhooks masivos y tareas programadas.",
+          "Ahorro anual real: Sustituir un plan Zapier Team (~$2,388/año) por un VPS NVMe de $5–$8/mes ahorra más del 95% al año."
+        ]
+      }
+    },
+    "notion": {
+      "en": {
+        "headline": "Replacing Notion on Your Own VPS: AppFlowy vs. Docmost vs. Outline (2026)",
+        "verdict": "Notion's per-seat Plus/Business pricing climbs quickly for growing teams, and AI add-ons lock workspace knowledge into proprietary storage. Pick Docmost (1–2 GB RAM) for effortless team wikis + diagrams, AppFlowy for Notion-style blocks & databases, or TriliumNext for personal encrypted knowledge graphs.",
+        "bullets": [
+          "Docmost (1–2 GB RAM, Docker Compose): Fastest drop-in team wiki with real-time multiplayer, Mermaid/Draw.io diagrams, and built-in email/password auth (no mandatory SSO).",
+          "AppFlowy (2–4 GB RAM, Rust/Flutter): Closest block-editor and Kanban/table database feel to Notion with native desktop & mobile apps.",
+          "Backup & portability: Run nightly PostgreSQL dumps + S3 attachment sync so your team's docs stay 100% exportable as Markdown."
+        ]
+      },
+      "fr": {
+        "headline": "Alternatives Open-Source à Notion Auto-Hébergées : Docmost vs AppFlowy (2026)",
+        "verdict": "Pour remplacer Notion sans payer par utilisateur et garder vos documents internes en Europe (RGPD), Docmost (1–2 Go RAM) excelle en wiki d'équipe collaboratif tandis qu'AppFlowy reproduit les blocs et bases de données Notion.",
+        "bullets": [
+          "Docmost (1–2 Go RAM, Docker Compose) : édition temps réel, diagrammes Mermaid/Draw.io et gestion d'espaces sans imposer de SSO externe.",
+          "AppFlowy (2–4 Go RAM) : bases de données, vues Kanban et applications natives bureau/mobile avec contrôle total des données.",
+          "Budget VPS : un VPS NVMe 4 Go (~5 €/mois chez Hetzner ou Hostinger) remplace aisément un abonnement Notion équipe de ~1 440 $/an."
+        ]
+      }
+    },
+    "intercom": {
+      "en": {
+        "headline": "Replacing Intercom Without Per-Seat & Per-Resolution Fees: Chatwoot Sizing",
+        "verdict": "Intercom's seat fees plus AI resolution add-ons routinely push 10-person support teams past $4,500+/year. Chatwoot (MIT) gives you live website chat, shared email/WhatsApp/Messenger inboxes, canned responses, and help-center portals on a single 2–4 GB RAM VPS.",
+        "bullets": [
+          "Chatwoot (2–4 GB RAM, Rails + Postgres + Redis + Sidekiq): Official Docker Compose stack deploys in ~5 minutes; allocate 4 GB RAM + 2 GB swap for smooth background job processing.",
+          "Email & inbound routing: Connect Amazon SES, Postmark, or Resend over SMTP/IMAP so customer email threads sync natively into the shared inbox.",
+          "TCO impact: Moving a 10-agent support desk off Intercom (~$4,788/yr) onto a $6–$12/mo VPS pays back setup time in the very first week."
+        ]
+      }
+    },
+    "trello": {
+      "en": {
+        "headline": "Lightweight Self-Hosted Trello Alternatives: Planka vs. Vikunja (2026)",
+        "verdict": "Most teams replacing Trello don't want a heavy Jira clone — they want instant drag-and-drop Kanban cards with real-time updates on minimal hardware. Planka mirrors Trello's board-list-card ergonomics closely, while Vikunja adds Gantt, CalDAV, and fast Go performance under 256 MB RAM.",
+        "bullets": [
+          "Planka (512 MB–1 GB RAM, Node.js + Postgres): Real-time board sync, card checklists, attachments, labels, and OIDC support in a tiny Docker Compose stack.",
+          "Vikunja (256–512 MB RAM, Go binary): Includes native Trello board import, Kanban + list + Gantt views, and runs effortlessly alongside other tools on a $5/mo VPS."
+        ]
+      },
+      "es": {
+        "headline": "Alternativas Open Source a Trello en Docker: Planka vs. Vikunja",
+        "verdict": "Planka ofrece la interfaz Kanban más parecida a Trello con actualización en tiempo real, mientras que Vikunja incluye importador directo desde Trello y consume menos de 256 MB de RAM.",
+        "bullets": [
+          "Planka (512 MB–1 GB RAM): Tableros, listas, etiquetas, adjuntos y notificaciones en tiempo real listos con Docker Compose.",
+          "Vikunja (256 MB RAM): Permite importar tus tableros actuales de Trello en minutos y añadir vistas de lista y Gantt en un VPS de $5/mes."
+        ]
+      },
+      "fr": {
+        "headline": "Alternatives Open-Source à Trello : Planka vs Vikunja sur VPS 5 €/mois",
+        "verdict": "Planka reproduit fidèlement l'ergonomie Kanban de Trello en temps réel sur 512 Mo de RAM, tandis que Vikunja propose l'import direct de vos tableaux Trello plus une vue Gantt ultra-rapide.",
+        "bullets": [
+          "Planka (512 Mo–1 Go RAM) : cartes, check-lists, pièces jointes et synchronisation instantanée via Docker Compose.",
+          "Vikunja (256 Mo RAM, binaire Go) : import Trello intégré, compatible CalDAV et idéal pour mutualiser plusieurs outils sur un seul VPS."
+        ]
+      }
+    },
+    "slack": {
+      "en": {
+        "headline": "Self-Hosted Slack Alternatives: Mattermost vs. Zulip (RAM & Mobile Push)",
+        "verdict": "Slack's 90-day message history cutoff on free plans pushes small teams into steep per-seat subscriptions. Mattermost mirrors Slack's channel & thread workflow closely, while Zulip's topic-per-stream model is unmatched for async distributed engineering teams.",
+        "bullets": [
+          "Mattermost Team Edition (2 GB RAM, Go + Postgres): Unlimited searchable message history, Slack webhook compatibility, and official iOS/Android/Desktop apps.",
+          "Zulip (2–4 GB RAM, Python + Postgres + Redis): Best-in-class threaded topics so busy engineering channels stay readable across time zones.",
+          "Mobile push note: Use the official push notification relay (free tier available for both) and serve your instance behind HTTPS with WebSocket upgrade headers enabled."
+        ]
+      }
+    },
+    "dropbox": {
+      "en": {
+        "headline": "Replacing Dropbox on Your Own Server: Nextcloud vs. Seafile vs. Filestash",
+        "verdict": "Instead of paying $15–$20/user/month for Dropbox Business, pair a $5/mo NVMe VPS with affordable S3/Backblaze B2/Hetzner Storage Box capacity for terabytes of private team sync.",
+        "bullets": [
+          "Nextcloud (2–4 GB RAM): Full Dropbox + Google Drive + Calendar/Contacts suite with native Windows/macOS/iOS/Android sync clients and ONLYOFFICE integration.",
+          "Seafile (1–2 GB RAM, C/Python): Fastest delta-block file syncing and built-in client-side encrypted libraries when pure file sync speed matters most.",
+          "Filestash (256 MB RAM, Go): Ultra-lightweight web UI & share-link layer that mounts existing S3, SFTP, WebDAV, or Backblaze B2 buckets without duplicating files."
+        ]
+      },
+      "de": {
+        "headline": "DSGVO-konforme Dropbox-Alternativen: Nextcloud vs. Seafile vs. Filestash",
+        "verdict": "Statt 15–20 € pro Nutzer für Dropbox Business zahlst du auf einem deutschen/EU-VPS + Hetzner Storage Box nur einen Bruchteil — bei 100 % Datenhoheit nach DSGVO.",
+        "bullets": [
+          "Nextcloud (2–4 GB RAM): Komplette Cloud-Suite für Dateien, Kalender, Kontakte und ONLYOFFICE-Dokumente auf dem eigenen Server.",
+          "Seafile (1–2 GB RAM): Extrem schnelle Delta-Synchronisation großer Ordner inkl. Ende-zu-Ende-verschlüsselter Bibliotheken.",
+          "Filestash (<256 MB RAM): Schlankes Web-Frontend direkt über S3, SFTP oder Hetzner Storage Box ohne Daten-Duplizierung."
+        ]
+      }
+    },
+    "mixpanel": {
+      "en": {
+        "headline": "Replacing Mixpanel on a $5–$12/mo VPS: PostHog vs. Umami vs. Plausible",
+        "verdict": "If you need true event funnels, retention cohorts, and feature flags like Mixpanel, self-host PostHog (or run its hobby stack on an 8GB Hetzner box). If 90% of your Mixpanel bill is just pageviews + custom button events, Umami on a $4/mo 2GB VPS replaces it in 4 minutes with zero ClickHouse overhead.",
+        "bullets": [
+          "Umami + PostgreSQL runs comfortably under 300 MB RAM and handles custom funnel events without sampling.",
+          "PostHog open-source hobby deployment needs 4 vCPU / 8 GB RAM because of ClickHouse + Kafka, so size your VPS accordingly before migrating.",
+          "Plausible CE and Rybbit give clean GDPR-friendly conversion goals when you want a zero-cookie dashboard your whole team actually reads."
+        ]
+      }
+    }
+  }
+}

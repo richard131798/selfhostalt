@@ -1,0 +1,506 @@
+[
+  {
+    "name": "Miscellaneous",
+    "slug": "miscellaneous",
+    "count": 74,
+    "description": "Software that does not fit in another section."
+  },
+  {
+    "name": "Content Management Systems (CMS)",
+    "slug": "content-management-systems-cms",
+    "count": 41,
+    "description": "Content Management Systems offer a practical way to setup a website with many features, using third party plugins, themes and functionality that are easy to add and customize."
+  },
+  {
+    "name": "Communication - Social Networks and Forums",
+    "slug": "communication-social-networks-and-forums",
+    "count": 40,
+    "description": "Social Networking and Forum software."
+  },
+  {
+    "name": "Communication - Custom Communication Systems",
+    "slug": "communication-custom-communication-systems",
+    "count": 39,
+    "description": "Communication software used to provide remote access to systems and exchange files and messages in text, audio and/or video formats between different computers or users, using their own custom protocols."
+  },
+  {
+    "name": "Money, Budgeting & Management",
+    "slug": "money-budgeting-management",
+    "count": 37,
+    "description": "Money management and budgeting software."
+  },
+  {
+    "name": "Software Development - Project Management",
+    "slug": "software-development-project-management",
+    "count": 35,
+    "description": "Tools and software for software project management."
+  },
+  {
+    "name": "Media Management",
+    "slug": "media-management",
+    "count": 30,
+    "description": "Digital media management tools and software."
+  },
+  {
+    "name": "Analytics",
+    "slug": "analytics",
+    "count": 29,
+    "description": "Analytics is the systematic computational analysis of data or statistics. It is used for the discovery, interpretation, and communication of meaningful patterns in data."
+  },
+  {
+    "name": "File Transfer - Single-click & Drag-n-drop Upload",
+    "slug": "file-transfer-single-click-drag-n-drop-upload",
+    "count": 28,
+    "description": "Simplified file servers for sharing of one-time/short-lived/temporary files, providing single-click or drag-and-drop upload functionality."
+  },
+  {
+    "name": "Automation",
+    "slug": "automation",
+    "count": 27,
+    "description": "Automation software designed to reduce human intervention in processes."
+  },
+  {
+    "name": "Media Streaming - Audio Streaming",
+    "slug": "media-streaming-audio-streaming",
+    "count": 27,
+    "description": "Audio streaming tools and software."
+  },
+  {
+    "name": "Feed Readers",
+    "slug": "feed-readers",
+    "count": 24,
+    "description": "A news aggregator, also termed a feed aggregator, feed reader, news reader, RSS reader, is an application that aggregates web content such as newspapers/blogs/vlogs/podcasts in one location for easy viewing."
+  },
+  {
+    "name": "Task Management & To-do Lists",
+    "slug": "task-management-to-do-lists",
+    "count": 23,
+    "description": "Task management software."
+  },
+  {
+    "name": "Wikis",
+    "slug": "wikis",
+    "count": 23,
+    "description": "A wiki is a publication collaboratively edited and managed by its own audience directly using a web browser."
+  },
+  {
+    "name": "Note-taking & Editors",
+    "slug": "note-taking-editors",
+    "count": 22,
+    "description": "Note taking editors."
+  },
+  {
+    "name": "Self-hosting Solutions",
+    "slug": "self-hosting-solutions",
+    "count": 22,
+    "description": "Software for easy installation, management and configuration of self-hosted services and applications."
+  },
+  {
+    "name": "E-commerce",
+    "slug": "e-commerce",
+    "count": 21,
+    "description": "E-commerce software."
+  },
+  {
+    "name": "Games - Administrative Utilities & Control Panels",
+    "slug": "games-administrative-utilities-control-panels",
+    "count": 21,
+    "description": "Utilities for managing game servers and game libraries."
+  },
+  {
+    "name": "Photo Galleries",
+    "slug": "photo-galleries",
+    "count": 21,
+    "description": "A gallery is software that helps the user publish or share photos, pictures, videos or other digital media."
+  },
+  {
+    "name": "Internet of Things (IoT)",
+    "slug": "internet-of-things-iot",
+    "count": 20,
+    "description": "Internet of Things describes physical objects with sensors, processing ability, software, and other technologies that connect and exchange data with other devices over the Internet."
+  },
+  {
+    "name": "Pastebins",
+    "slug": "pastebins",
+    "count": 20,
+    "description": "A pastebin is a type of online content-hosting service used for sharing and storing code and text."
+  },
+  {
+    "name": "Document Management",
+    "slug": "document-management",
+    "count": 19,
+    "description": "A document management system (DMS) is a system used to receive, track, manage and store documents and reduce paper."
+  },
+  {
+    "name": "Games",
+    "slug": "games",
+    "count": 19,
+    "description": "Multiplayer game servers and browser games."
+  },
+  {
+    "name": "Personal Dashboards",
+    "slug": "personal-dashboards",
+    "count": 19,
+    "description": "Dashboards for accessing information and applications."
+  },
+  {
+    "name": "Polls and Events",
+    "slug": "polls-and-events",
+    "count": 19,
+    "description": "Software for organising polls and events."
+  },
+  {
+    "name": "Web Servers",
+    "slug": "web-servers",
+    "count": 19,
+    "description": "Web Servers and Reverse Proxies. A web server is a piece of software and underlying hardware that accepts requests via HTTP (the network protocol created to distribute web content) or its secure variant HTTPS. A Reverse Proxy is a proxy server that appears to any client to be an ordinary web server, but in reality merely acts as an intermediary that forwards requests to one or more ordinary web servers."
+  },
+  {
+    "name": "Database Management",
+    "slug": "database-management",
+    "count": 18,
+    "description": "Web interfaces for database management. Includes tools for database analytics and visualization."
+  },
+  {
+    "name": "Bookmarks and Link Sharing",
+    "slug": "bookmarks-and-link-sharing",
+    "count": 17,
+    "description": "Software which allows users to add, annotate, edit, and share bookmarks) of web documents."
+  },
+  {
+    "name": "Communication - Email - Complete Solutions",
+    "slug": "communication-email-complete-solutions",
+    "count": 17,
+    "description": "Simple deployment of E-mail servers, e.g. for inexperienced or impatient admins."
+  },
+  {
+    "name": "Maps and Global Positioning System (GPS)",
+    "slug": "maps-and-global-positioning-system-gps",
+    "count": 17,
+    "description": "Maps, cartography, GIS and GPS software."
+  },
+  {
+    "name": "Media Streaming - Multimedia Streaming",
+    "slug": "media-streaming-multimedia-streaming",
+    "count": 17,
+    "description": "Multimedia streaming tools and software."
+  },
+  {
+    "name": "File Transfer & Synchronization",
+    "slug": "file-transfer-synchronization",
+    "count": 16,
+    "description": "File transfer, sharing and synchronization software software."
+  },
+  {
+    "name": "Document Management - E-books",
+    "slug": "document-management-e-books",
+    "count": 15,
+    "description": "Ebook library management software."
+  },
+  {
+    "name": "File Transfer - Web-based File Managers",
+    "slug": "file-transfer-web-based-file-managers",
+    "count": 15,
+    "description": "Web-based file managers."
+  },
+  {
+    "name": "Learning and Courses",
+    "slug": "learning-and-courses",
+    "count": 15,
+    "description": "Tools and software to help with education and learning."
+  },
+  {
+    "name": "Archiving and Digital Preservation (DP)",
+    "slug": "archiving-and-digital-preservation-dp",
+    "count": 14,
+    "description": "Digital archiving and preservation software."
+  },
+  {
+    "name": "Blogging Platforms",
+    "slug": "blogging-platforms",
+    "count": 14,
+    "description": "A blog is a discussion or informational website consisting of discrete, diary-style text entries (posts)."
+  },
+  {
+    "name": "Media Streaming - Video Streaming",
+    "slug": "media-streaming-video-streaming",
+    "count": 14,
+    "description": "Video streaming tools and software."
+  },
+  {
+    "name": "Search Engines",
+    "slug": "search-engines",
+    "count": 14,
+    "description": "A search engine) is an information retrieval system designed to help find information stored on a computer system. This includes Web search engines."
+  },
+  {
+    "name": "Generative Artificial Intelligence (GenAI)",
+    "slug": "generative-artificial-intelligence-genai",
+    "count": 13,
+    "description": "Generative Artificial Intelligence (GenAI) is a subset of artificial intelligence that uses generative models to produce text, images, videos, or other forms of data."
+  },
+  {
+    "name": "Groupware",
+    "slug": "groupware",
+    "count": 13,
+    "description": "Collaborative software or groupware is designed to help people working on a common task to attain their goals. Groupware often regroups multiple services such as file sharing, calendar/events management, appointment scheduling, address books... in a single, integrated application."
+  },
+  {
+    "name": "Ticketing",
+    "slug": "ticketing",
+    "count": 13,
+    "description": "Helpdesk, bug and issue tracking software to help the tracking of user requests, bugs and missing features."
+  },
+  {
+    "name": "Communication - SIP",
+    "slug": "communication-sip",
+    "count": 12,
+    "description": "SIP/IPBX telephony software."
+  },
+  {
+    "name": "Software Development - API Management",
+    "slug": "software-development-api-management",
+    "count": 12,
+    "description": "API management is the process of creating and publishing application programming interfaces (APIs), enforcing their usage policies, controlling access, nurturing the subscriber community, collecting and analyzing usage statistics, and reporting on performance."
+  },
+  {
+    "name": "Software Development - IDE & Tools",
+    "slug": "software-development-ide-tools",
+    "count": 12,
+    "description": "An integrated development environment (IDE) is a software application that provides comprehensive facilities to computer programmers for software development."
+  },
+  {
+    "name": "Communication - IRC",
+    "slug": "communication-irc",
+    "count": 11,
+    "description": "IRC communication software."
+  },
+  {
+    "name": "Network Utilities",
+    "slug": "network-utilities",
+    "count": 11,
+    "description": "Network utilities are tools and software that help manage, monitor, and troubleshoot computer networks."
+  },
+  {
+    "name": "Communication - Email - Mailing Lists and Newsletters",
+    "slug": "communication-email-mailing-lists-and-newsletters",
+    "count": 10,
+    "description": "Mailing list servers and mass mailing software - one message to many recipients."
+  },
+  {
+    "name": "Proxy",
+    "slug": "proxy",
+    "count": 10,
+    "description": "A proxy is a server application that acts as an intermediary between a client requesting a resource and the server providing that resource. This section about forward (i.e. outgoing) proxies. For reverse proxies, see the Web Server section."
+  },
+  {
+    "name": "Recipe Management",
+    "slug": "recipe-management",
+    "count": 10,
+    "description": "Software and tools for managing recipes."
+  },
+  {
+    "name": "Time Tracking",
+    "slug": "time-tracking",
+    "count": 10,
+    "description": "Time-tracking software is a category of computer software that allows its users to record time spent on tasks or projects."
+  },
+  {
+    "name": "Booking and Scheduling",
+    "slug": "booking-and-scheduling",
+    "count": 9,
+    "description": "Event scheduling, reservation, and appointment management software."
+  },
+  {
+    "name": "Communication - Email - Mail Transfer Agents",
+    "slug": "communication-email-mail-transfer-agents",
+    "count": 9,
+    "description": "Mail Transfer Agents (MTAs) - SMTP servers."
+  },
+  {
+    "name": "Communication - Video Conferencing",
+    "slug": "communication-video-conferencing",
+    "count": 9,
+    "description": "Video/Web Conferencing tools and software."
+  },
+  {
+    "name": "File Transfer - Peer-to-peer Filesharing",
+    "slug": "file-transfer-peer-to-peer-filesharing",
+    "count": 9,
+    "description": "Peer-to-peer file sharing is the distribution and sharing of digital media using peer-to-peer (P2P) networking technology."
+  },
+  {
+    "name": "Inventory Management",
+    "slug": "inventory-management",
+    "count": 9,
+    "description": "Inventory management software."
+  },
+  {
+    "name": "Remote Access",
+    "slug": "remote-access",
+    "count": 9,
+    "description": "Remote desktop and SSH servers and web interfaces for remote management of computer systems."
+  },
+  {
+    "name": "Software Development - Low Code",
+    "slug": "software-development-low-code",
+    "count": 9,
+    "description": "A low-code development platform (LCDP) provides a development environment used to create application software through a graphical user interface."
+  },
+  {
+    "name": "URL Shorteners",
+    "slug": "url-shorteners",
+    "count": 9,
+    "description": "URL shortening is the action of shortening a URL to make it substantially shorter and still direct to the required page. Before hosting one, please see disadvantages of URL shorteners."
+  },
+  {
+    "name": "Calendar & Contacts",
+    "slug": "calendar-contacts",
+    "count": 8,
+    "description": "CalDAV and CardDAV protocol servers and web clients/interfaces for Electronic calendar, address book and contact management."
+  },
+  {
+    "name": "Community-Supported Agriculture (CSA)",
+    "slug": "community-supported-agriculture-csa",
+    "count": 8,
+    "description": "Management and administration tools for community supported agriculture and food cooperatives."
+  },
+  {
+    "name": "Resource Planning",
+    "slug": "resource-planning",
+    "count": 8,
+    "description": "Software and tools to help with resource and supply planning, including enterprise resource and supply planning (ERP)."
+  },
+  {
+    "name": "Video Surveillance",
+    "slug": "video-surveillance",
+    "count": 8,
+    "description": "Video surveillance, also known as Closed-circuit television (CCTV), is the use of video cameras for surveillance in areas that require additional security or ongoing monitoring."
+  },
+  {
+    "name": "Customer Relationship Management (CRM)",
+    "slug": "customer-relationship-management-crm",
+    "count": 7,
+    "description": "Customer relationship management (CRM) is a strategic process that organizations use to manage, analyze, and improve their interactions with customers."
+  },
+  {
+    "name": "Health and Fitness",
+    "slug": "health-and-fitness",
+    "count": 7,
+    "description": "Medical, Health and Fitness software."
+  },
+  {
+    "name": "Knowledge Management Tools",
+    "slug": "knowledge-management-tools",
+    "count": 7,
+    "description": "Knowledge management is the collection of methods relating to creating, sharing, using and managing the knowledge and information."
+  },
+  {
+    "name": "Manufacturing",
+    "slug": "manufacturing",
+    "count": 7,
+    "description": "Software to manage 3D printers, CNC machines and other physical manufacturing tools."
+  },
+  {
+    "name": "Password Managers",
+    "slug": "password-managers",
+    "count": 7,
+    "description": "A password manager allows users to store, generate, and manage their passwords for local applications and online services."
+  },
+  {
+    "name": "Communication - XMPP - Servers",
+    "slug": "communication-xmpp-servers",
+    "count": 6,
+    "description": "Extensible Messaging and Presence Protocol servers."
+  },
+  {
+    "name": "DNS",
+    "slug": "dns",
+    "count": 6,
+    "description": "DNS servers and management tools with advertisement blocking functionality, primarily aimed at home or small networks."
+  },
+  {
+    "name": "Document Management - Institutional Repository and Digital Library Software",
+    "slug": "document-management-institutional-repository-and-digital-library-software",
+    "count": 6,
+    "description": "Institutional repository and digital library management software."
+  },
+  {
+    "name": "File Transfer - Object Storage & File Servers",
+    "slug": "file-transfer-object-storage-file-servers",
+    "count": 6,
+    "description": "Object storage is a computer data storage that manages data as objects, as opposed to other storage architectures like file systems which manages data as a file hierarchy, and block storage which manages data as blocks within sectors and tracks."
+  },
+  {
+    "name": "Office Suites",
+    "slug": "office-suites",
+    "count": 6,
+    "description": "An office suite is a collection of productivity software usually containing at least a word processor, spreadsheet and a presentation program."
+  },
+  {
+    "name": "Conference Management",
+    "slug": "conference-management",
+    "count": 5,
+    "description": "Software for submission of abstracts and preparation/management of academic conferences."
+  },
+  {
+    "name": "Genealogy",
+    "slug": "genealogy",
+    "count": 5,
+    "description": "Genealogy software used to record, organize, and publish genealogical data."
+  },
+  {
+    "name": "Software Development - Feature Toggle",
+    "slug": "software-development-feature-toggle",
+    "count": 5,
+    "description": "A feature toggle in software development provides an alternative to maintaining multiple feature branches in source code."
+  },
+  {
+    "name": "Communication - Email - Webmail Clients",
+    "slug": "communication-email-webmail-clients",
+    "count": 4,
+    "description": "Webmail clients."
+  },
+  {
+    "name": "Software Development - Localization",
+    "slug": "software-development-localization",
+    "count": 4,
+    "description": "Localization is the process of adapting code and software to other languages."
+  },
+  {
+    "name": "Communication - Email - Mail Delivery Agents",
+    "slug": "communication-email-mail-delivery-agents",
+    "count": 3,
+    "description": "Mail Delivery Agents (MDAs) - IMAP/POP3 server software."
+  },
+  {
+    "name": "Communication - XMPP - Web Clients",
+    "slug": "communication-xmpp-web-clients",
+    "count": 3,
+    "description": "Extensible Messaging and Presence Protocol Web clients/interfaces."
+  },
+  {
+    "name": "Document Management - Integrated Library Systems (ILS)",
+    "slug": "document-management-integrated-library-systems-ils",
+    "count": 3,
+    "description": "An integrated library system is an enterprise resource planning system for a library, used to track items owned, orders made, bills paid, and patrons who have borrowed."
+  },
+  {
+    "name": "Human Resources Management (HRM)",
+    "slug": "human-resources-management-hrm",
+    "count": 3,
+    "description": "A human resources management system combines a number of systems and processes to ensure the easy management of human resources, business processes and data."
+  },
+  {
+    "name": "Software Development - Testing",
+    "slug": "software-development-testing",
+    "count": 3,
+    "description": "Tools and software for software testing."
+  },
+  {
+    "name": "Travel Organization",
+    "slug": "travel-organization",
+    "count": 2,
+    "description": "Travel organization software to record bookings, view itinerary, plan activities and track expenses."
+  }
+]

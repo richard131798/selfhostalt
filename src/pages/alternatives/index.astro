@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { alternatives } from '../../lib/catalog';
+---
+
+<BaseLayout
+  title={`Open-Source Alternatives to ${alternatives.length}+ Commercial SaaS Tools`}
+  description="Replace Notion, Slack, Jira, Google Analytics, Salesforce, Shopify, and Zapier with vetted open-source self-hosted software."
+>
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      Open-Source Alternatives to Commercial SaaS
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600">
+      Compare self-hosted open-source replacements side-by-side against pricey cloud subscriptions, with estimated annual savings.
+    </p>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {alternatives.map((alt) => (
+        <a
+          href={`/alternatives/${alt.slug}-open-source-alternatives`}
+          class="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-all hover:border-emerald-400 hover:shadow-sm"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-bold text-slate-900 group-hover:text-emerald-700">
+                {alt.name} Alternatives
+              </h2>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-700">
+                {alt.count} tools
+              </span>
+            </div>
+            <p class="mt-2 text-xs text-slate-600 leading-relaxed">{alt.pitch}</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+            <span class="font-semibold text-emerald-700">
+              Est. savings: ~${alt.estYearlySavingsUsd.toLocaleString()}/yr
+            </span>
+            <span class="font-medium text-slate-700 group-hover:text-emerald-700">Compare →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

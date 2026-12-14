@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+const effectiveDate = 'December 1, 2026';
+const domain = 'selfhostalt.com';
+---
+
+<BaseLayout
+  title="Terms of Service"
+  description={`Terms of Service for ${SITE.name}: free open-source directory use, affiliate disclosure, refund handling, conduct, and liability limits.`}
+>
+  <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-8 text-sm leading-relaxed text-slate-600">
+    <header class="border-b border-slate-200 pb-6 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Legal Agreement</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Terms of Service</h1>
+      <p class="text-xs text-slate-500">Effective Date: {effectiveDate} · Applies to {SITE.name} ({domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong>{domain}</strong>), submitting a software project, or purchasing an optional Featured Placement listing, you agree to be bound by these Terms of Service together with our{' '}
+        <a href="/privacy" class="font-semibold text-emerald-700 underline">Privacy Policy</a> and{' '}
+        <a href="/refund" class="font-semibold text-emerald-700 underline">Refund Policy</a>. If you do not agree with any part of these terms, you must discontinue use of the directory immediately.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">2. Service Description &amp; License Grant</h2>
+      <p>
+        {SITE.name} is a free public comparison directory and editorial index of open-source, self-hosted software alternatives to commercial SaaS products. We provide side-by-side feature summaries, open-source license metadata, Docker deployment references, and community submission tools at no cost to readers.
+      </p>
+      <p>
+        We grant you a limited, revocable, non-exclusive, non-transferable license to browse, search, and reference {SITE.name} for personal, educational, or internal technical evaluation. You may not bulk-scrape, mirror, republish, or repackage our curated directory database, comparison tables, or editorial descriptions into a competing directory or automated dataset without prior written consent.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">3. Free Directory, Affiliate Disclosure &amp; Optional Listings</h2>
+      <p>
+        Browsing {SITE.name}, comparing open-source tools, and submitting standard community entries via <code>/submit</code> are <strong>100% free</strong>—there is no paid reader subscription or digital unlock pass required to view our comparisons.
+      </p>
+      <p>
+        <strong>Affiliate &amp; Advertising Disclosure:</strong> {SITE.name} is supported by clearly disclosed affiliate partnerships (including VPS hosting providers such as Hostinger, Hetzner, and DigitalOcean) and non-intrusive display sponsorships. When you click an outbound referral link marked <code>rel="sponsored"</code> or <code>rel="nofollow"</code> and sign up with a third-party provider, we may earn a referral commission at no additional cost to you. Editorial listings and open-source rankings remain independent.
+      </p>
+      <p>
+        <strong>Optional Featured Placements:</strong> Software maintainers may optionally purchase a one-time Featured Placement listing via <code>/submit</code> (billed in USD as a single non-recurring payment via our authorized payment processor, plus applicable sales tax/VAT) for priority editorial review and 30-day homepage/category spotlighting.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">4. Refund &amp; Cancellation Mechanism</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Free Directory &amp; Third-Party Affiliate Purchases:</strong> Because browsing {SITE.name} is free, no refunds apply to standard directory access. If you purchase VPS hosting, domains, or cloud services on an external third-party merchant site reached via an affiliate link, all billing, refunds, and cancellations are governed solely by that third-party merchant's terms and support desk.
+        </li>
+        <li>
+          <strong>14-Day Refund Window (Optional Featured Listings):</strong> If you purchase an optional one-time Featured Placement directly through {SITE.name} and are not satisfied—or if your submission does not meet editorial guidelines—you may request a full refund within <strong>14 calendar days</strong> of purchase.
+        </li>
+        <li>
+          <strong>How to Request a Refund:</strong> Email{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a> with the subject line <em>"Refund Request"</em> along with your order ID, checkout email address, and submitted project name.
+        </li>
+        <li>
+          <strong>Processing Timeline &amp; Access Revocation:</strong> Approved refunds are issued within <strong>3–5 business days</strong> back to your original payment method (bank posting times vary by issuer). Upon refund, the associated Featured badge and spotlight placement are removed.
+        </li>
+        <li>
+          <strong>Cancellation Mechanism:</strong> {SITE.name} does not charge recurring subscriptions or automatic renewals. You will never be billed again automatically and do not need to cancel a recurring plan. You may stop using the directory at any time or email{' '}
+          <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a> to request removal of a submitted listing or deletion of support records. See our{' '}
+          <a href="/refund" class="font-semibold text-emerald-700 underline">Refund Policy</a> for full details.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">5. User Conduct, Breach &amp; Account / Access Handling</h2>
+      <p>You agree not to use {SITE.name} to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Submit malware, phishing links, pirated or infringing software, deceptive marketing claims, or unlawful content via <code>/submit</code>.</li>
+        <li>Scrape, overload, DDoS, reverse-engineer, or bypass rate limits and security controls protecting our directory infrastructure.</li>
+        <li>Misrepresent open-source license ownership, impersonate project maintainers, or initiate fraudulent payment disputes or chargebacks after receiving valid listing placement.</li>
+      </ul>
+      <p>
+        <strong>Enforcement &amp; Handling of Breaches:</strong> If we detect a violation of these Terms, malicious project submissions, scraping abuse, or fraudulent payment activity, {SITE.name} reserves the right to: (a) issue a written notice requiring cure; (b) immediately suspend, reject, or permanently remove the affected listing, Featured Placement, or IP/API access; and (c) decline refund eligibility in cases of confirmed fraud, malware distribution, or abusive chargebacks. If you believe an enforcement action was taken in error, you may appeal within 14 days by contacting{' '}
+        <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>Third-Party Software &amp; Technical Disclaimer:</strong> {SITE.name} aggregates informational metadata, self-hosting comparisons, and links to independent third-party open-source projects and hosting vendors. We do not author, audit, warrant, or control third-party software repositories, Docker images, or external cloud providers, and nothing on {SITE.name} constitutes formal cybersecurity, legal, or open-source licensing advice. You are solely responsible for verifying software licenses, security patches, backup procedures, and hosting compliance before deploying any tool in production.
+      </p>
+      <p>
+        <strong>"AS IS" Disclaimer:</strong> To the fullest extent permitted by law, {SITE.name} and all directory listings, comparisons, and links are provided on an <strong>"AS IS" and "AS AVAILABLE"</strong> basis without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, non-infringement, or uninterrupted availability.
+      </p>
+      <p>
+        <strong>Limitation of Liability:</strong> To the maximum extent permitted by applicable law, in no event shall {SITE.name}, its operators, or its service providers be liable for any indirect, incidental, special, consequential, or punitive damages—including data loss, server downtime, security incidents from third-party self-hosted software, lost profits, or business interruption—arising out of or related to your use of the directory. In all cases, our total aggregate liability for any claim arising under these Terms shall not exceed the total amount you actually paid directly to {SITE.name} in the <strong>twelve (12) months</strong> immediately preceding the event giving rise to the claim (or $50 USD if you have made no direct paid purchases).
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold text-slate-900">7. Intellectual Property, Updates &amp; Contact</h2>
+      <p>
+        All website code, comparison layouts, original editorial copy, and {SITE.name} branding remain the intellectual property of {SITE.name}. Third-party software names, logos, and trademarks listed in the directory remain the property of their respective maintainers and are used strictly for nominative identification and comparison.
+      </p>
+      <p>
+        We may update these Terms from time to time to reflect operational, legal, or partner changes; the latest version will always appear on this page with an updated effective date. These Terms are governed by applicable commercial law without regard to conflict-of-law principles. For questions, DMCA/trademark notices, or maintainer corrections, contact{' '}
+        <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-emerald-700 underline">{SITE.contactEmail}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
